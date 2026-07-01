@@ -13,7 +13,7 @@ export function BottomNav() {
   const path = usePathname();
   return (
     <nav
-      className="fixed bottom-0 inset-x-0 z-40 border-t border-[var(--surface-2)] bg-[var(--surface)]"
+      className="fixed bottom-0 inset-x-0 z-40 border-t-2 border-madeira-3 bg-brasa/95 backdrop-blur"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <ul className="mx-auto flex max-w-md">
@@ -24,10 +24,11 @@ export function BottomNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className="flex min-h-[56px] flex-col items-center justify-center gap-1 text-xs"
-                style={{ color: active ? "var(--amber)" : "var(--cream)" }}
+                className={`flex min-h-[58px] flex-col items-center justify-center gap-1 text-[0.7rem] font-medium ${
+                  active ? "text-amber" : "text-cream-dim"
+                }`}
               >
-                <Icon size={22} aria-hidden />
+                <Icon size={22} aria-hidden strokeWidth={active ? 2.4 : 1.8} />
                 <span>{label}</span>
               </Link>
             </li>

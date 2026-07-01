@@ -1,9 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { SignHeader } from "@/components/SignHeader";
 import { BottomNav } from "@/components/BottomNav";
 
 type Item = { id: string; data: string; hora: string };
+
+function rotuloData(d: string) {
+  const dt = new Date(`${d}T12:00:00Z`);
+  const dow = new Intl.DateTimeFormat("pt-BR", { weekday: "short", timeZone: "UTC" }).format(dt);
+  const num = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(dt);
+  return `${dow.replace(".", "")}, ${num}`;
+}
 
 export default function Minhas() {
   const [itens, setItens] = useState<Item[]>([]);
@@ -21,22 +29,34 @@ export default function Minhas() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-md px-4 pb-24">
-      <SignHeader />
+    <main className="mx-auto max-w-md px-4 pb-28">
+      <SignHeader subtitulo="Minhas reservas" />
+
       {itens.length === 0 ? (
-        <p className="px-2 py-8 text-center text-[var(--cream)]/70">
-          Você ainda não reservou nenhum horário. Toque em “Reservar”.
-        </p>
+        <div className="enamel--free rounded-xl p-8 text-center">
+          <p className="text-cream">Você ainda não reservou nenhum horário.</p>
+          <Link href="/" className="brass mt-4 inline-block rounded-lg px-5 py-2.5 font-display text-lg tracking-wide">
+            Reservar agora
+          </Link>
+        </div>
       ) : (
         <ul className="space-y-3">
           {itens.map((r) => (
-            <li key={r.id} className="rounded-xl border border-[var(--surface-2)] bg-[var(--surface)] p-4 nums">
-              <span className="font-display text-xl text-[var(--cream)]">{r.hora}:00</span>
-              <span className="ml-2 text-[var(--amber)]">{r.data}</span>
+            <li
+              key={r.id}
+              className="enamel--free bolt relative flex items-center justify-between rounded-xl p-4 pt-5"
+            >
+              <span className="b3" aria-hidden />
+              <span className="b4" aria-hidden />
+              <span className="font-display nums text-3xl text-cream">
+                {String(r.hora).padStart(2, "0")}:00
+              </span>
+              <span className="capitalize text-amber">{rotuloData(r.data)}</span>
             </li>
           ))}
         </ul>
       )}
+
       <BottomNav />
     </main>
   );

@@ -2,35 +2,76 @@
 import type { SlotState } from "@/lib/availability";
 import { formatBRL } from "@/lib/money";
 
+/**
+ * Enamel-plaque slot grid. Each hour is a small bolted enamel sign, not a
+ * dashboard card. Free = amber-bordered dark enamel; taken = worn hatched
+ * enamel. State is always carried by a text label (never color alone).
+ */
 export function SlotGrid({
-  slots, preco, onPick,
-}: { slots: SlotState[]; preco: number; onPick: (hora: number) => void }) {
+  slots,
+  preco,
+  onPick,
+}: {
+  slots: SlotState[];
+  preco: number;
+  onPick: (hora: number) => void;
+}) {
   if (slots.length === 0) {
-    return <p className="px-4 py-8 text-center text-[var(--cream)]/70">Sem horários neste dia.</p>;
+    return (
+      <p className="px-4 py-10 text-center text-cream-dim">
+        Sem horários neste dia. Escolha outro dia acima.
+      </p>
+    );
   }
   return (
-    <div className="grid grid-cols-2 gap-3 px-4 sm:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3 px-4">
       {slots.map((s) => {
-        const rotulo = s.livre ? "Livre" : s.motivo === "bloqueado" ? "Indisponível" : "Reservado";
+        const rotulo = s.livre
+          ? "Livre"
+          : s.motivo === "bloqueado"
+          ? "Indisponível"
+          : "Reservado";
+        const fim = String(s.hora + 1).padStart(2, "0");
         return (
           <button
             key={s.hora}
             disabled={!s.livre}
             onClick={() => onPick(s.hora)}
-            className="rounded-xl border p-3 text-left transition disabled:opacity-45"
-            style={{
-              borderColor: s.livre ? "var(--moss)" : "var(--surface-2)",
-              background: "var(--surface)",
-              cursor: s.livre ? "pointer" : "not-allowed",
-            }}
+            aria-label={`${s.hora}h às ${fim}h — ${rotulo}${s.livre ? `, ${formatBRL(preco)}` : ""}`}
+            className={`bolt relative overflow-hidden p-3 pt-4 text-left transition active:scale-[0.97] ${
+              s.livre ? "enamel--free cursor-pointer" : "enamel--taken cursor-not-allowed"
+            }`}
           >
-            <div className="font-display text-2xl nums text-[var(--cream)]">
+            <span className="b3" aria-hidden />
+            <span className="b4" aria-hidden />
+            <div
+              className={`font-display nums text-3xl leading-none ${
+                s.livre ? "text-cream" : "text-cream-dim"
+              }`}
+            >
               {String(s.hora).padStart(2, "0")}:00
             </div>
-            <div className="mt-1 text-sm" style={{ color: s.livre ? "var(--amber)" : "var(--cream)" }}>
-              {s.livre ? formatBRL(preco) : rotulo}
+            <div className="mt-0.5 text-[0.65rem] uppercase tracking-wider text-cream-dim">
+              até {fim}:00
             </div>
-            <div className="text-xs text-[var(--cream)]/60">{s.livre ? "Livre" : rotulo}</div>
+            <div className="mt-2 flex items-center justify-between">
+              <span
+                className={`text-sm font-semibold nums ${
+                  s.livre ? "text-amber" : "text-cream-dim"
+                }`}
+              >
+                {s.livre ? formatBRL(preco) : "—"}
+              </span>
+              <span
+                className={`rounded px-1.5 py-0.5 text-[0.6rem] font-bold uppercase tracking-wide ${
+                  s.livre
+                    ? "bg-musgo/25 text-musgo"
+                    : "bg-black/30 text-cream-dim"
+                }`}
+              >
+                {rotulo}
+              </span>
+            </div>
           </button>
         );
       })}
