@@ -37,3 +37,13 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+.string-lights {
+  position: absolute; inset-block-start: 0; inset-inline: -10%;
+  height: 40px;
+  background-image: radial-gradient(circle 3px at 12px 18px, rgba(232,165,75,.9), transparent 60%);
+  background-size: 34px 40px;
+  filter: drop-shadow(0 0 6px rgba(232,165,75,.5));
+  animation: twinkle 3.5s ease-in-out infinite;
+}
+@keyframes twinkle { 0%,100% { opacity: .85 } 50% { opacity: .55 } }
