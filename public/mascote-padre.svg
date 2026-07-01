@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Padre com chopp — Priester House">
+  <defs>
+    <clipPath id="circ"><circle cx="256" cy="256" r="256"/></clipPath>
+  </defs>
+  <g clip-path="url(#circ)">
+    <rect width="512" height="512" fill="#1A130E"/>
+    <circle cx="256" cy="256" r="238" fill="none" stroke="#E8A54B" stroke-width="10"/>
+    <!-- padre figure -->
+    <g fill="none" stroke="#F2E8D5" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+      <!-- head -->
+      <circle cx="238" cy="188" r="58" fill="#241A12"/>
+      <!-- collar / clergy band -->
+      <path d="M198 240 q40 26 80 0" />
+      <rect x="230" y="242" width="16" height="20" rx="3" fill="#F2E8D5" stroke="none"/>
+      <!-- cross on chest -->
+      <g stroke="#C0392B" stroke-width="9">
+        <line x1="238" y1="286" x2="238" y2="330"/>
+        <line x1="220" y1="302" x2="256" y2="302"/>
+      </g>
+      <!-- shoulders / robe -->
+      <path d="M150 380 q10 -110 88 -118 q78 8 88 118" fill="#241A12"/>
+      <!-- eyes -->
+      <g stroke="#F2E8D5" stroke-width="9">
+        <line x1="220" y1="182" x2="234" y2="182"/>
+        <line x1="250" y1="182" x2="264" y2="182"/>
+      </g>
+      <!-- smile -->
+      <path d="M222 208 q18 16 36 0"/>
+    </g>
+    <!-- chopp mug (amber) held up on the right -->
+    <g>
+      <rect x="330" y="196" width="86" height="118" rx="12" fill="#E8A54B" stroke="#F2E8D5" stroke-width="10"/>
+      <!-- foam -->
+      <path d="M330 206 q20 -24 43 -8 q23 -16 43 8 z" fill="#F2E8D5"/>
+      <!-- handle -->
+      <path d="M416 226 q40 8 40 44 q0 36 -40 44" fill="none" stroke="#F2E8D5" stroke-width="12"/>
+    </g>
+  </g>
+</svg>
