@@ -1,26 +1,39 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #1A130E;
+  --surface: #241A12;
+  --amber: #E8A54B;
+  --croceta: #C0392B;
+  --cream: #F2E8D5;
+  --moss: #6B7B4A;
+  --surface-2: #2E2116;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-amber: var(--amber);
+  --color-croceta: var(--croceta);
+  --color-cream: var(--cream);
+  --color-moss: var(--moss);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html, body { background: var(--bg); color: var(--cream); }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  /* subtle wood grain: layered dark gradients */
+  background-image:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.18) 0 2px, transparent 2px 7px),
+    radial-gradient(120% 80% at 50% -10%, rgba(232,165,75,.06), transparent 60%);
+  background-attachment: fixed;
+  min-height: 100dvh;
+}
+.font-display { font-family: var(--font-display), sans-serif; letter-spacing: .02em; }
+.nums { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
 }
