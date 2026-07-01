@@ -5,7 +5,7 @@ export type PixCharge = {
   copiaECola: string;
 };
 
-export type WebhookResult = { pagamentoId: string; pago: boolean };
+export type WebhookResult = { pagamentoId: string; referenciaExterna?: string; pago: boolean };
 
 export type CriarCobrancaArgs = {
   valorCentavos: number;

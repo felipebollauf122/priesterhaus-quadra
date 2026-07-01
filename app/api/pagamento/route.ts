@@ -12,6 +12,9 @@ export async function POST(req: NextRequest) {
   if (!r || r.status !== "pendente") {
     return NextResponse.json({ error: "reserva indisponível" }, { status: 409 });
   }
+  if (r.pagamento_id) {
+    return NextResponse.json({ error: "pagamento_ja_iniciado" }, { status: 409 });
+  }
 
   const charge = await getPaymentProvider().criarCobrancaPix({
     valorCentavos: r.valor_centavos,

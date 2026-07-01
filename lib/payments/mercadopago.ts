@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { MercadoPagoConfig, Payment } from "mercadopago";
 import type {
   PaymentProvider, PixCharge, WebhookResult, CriarCobrancaArgs,
@@ -7,6 +8,23 @@ function client() {
   return new MercadoPagoConfig({
     accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN!,
   });
+}
+
+function validaAssinatura(req: Request, dataId: string): boolean {
+  const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
+  if (!secret) return true; // not configured → skip (dev/sandbox); log-worthy in prod
+  const sig = req.headers.get("x-signature") ?? "";
+  const requestId = req.headers.get("x-request-id") ?? "";
+  const parts = Object.fromEntries(
+    sig.split(",").map((kv) => kv.split("=").map((s) => s.trim())),
+  ) as { ts?: string; v1?: string };
+  if (!parts.ts || !parts.v1) return false;
+  const manifest = `id:${dataId};request-id:${requestId};ts:${parts.ts};`;
+  const hmac = crypto.createHmac("sha256", secret).update(manifest).digest("hex");
+  // constant-time compare
+  const a = Buffer.from(hmac);
+  const b = Buffer.from(parts.v1);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 export const mercadoPagoProvider: PaymentProvider = {
@@ -35,9 +53,14 @@ export const mercadoPagoProvider: PaymentProvider = {
     const paymentId =
       body?.data?.id ?? url.searchParams.get("data.id") ?? body?.id;
     if (!paymentId) return null;
+    if (!validaAssinatura(req, String(paymentId))) return null;
 
     const payment = new Payment(client());
     const res = await payment.get({ id: String(paymentId) });
-    return { pagamentoId: String(res.id), pago: res.status === "approved" };
+    return {
+      pagamentoId: String(res.id),
+      referenciaExterna: (res as any).external_reference ?? undefined,
+      pago: res.status === "approved",
+    };
   },
 };

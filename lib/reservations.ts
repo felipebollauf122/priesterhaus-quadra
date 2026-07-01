@@ -20,6 +20,16 @@ export async function criarReservaPendente(
   if (!input.nome?.trim()) return { ok: false, erro: "nome_obrigatorio" };
 
   const expira = new Date(Date.now() + HOLD_MINUTES * 60_000).toISOString();
+
+  // Sweep expired-but-unswept holds for this slot so a lapsed hold doesn't
+  // falsely block a new booking via the partial unique index.
+  await db.from("reservas")
+    .update({ status: "expirada" })
+    .eq("status", "pendente")
+    .eq("data", input.data)
+    .eq("hora_inicio", input.hora)
+    .lt("expira_em", new Date().toISOString());
+
   const { data, error } = await db
     .from("reservas")
     .insert({
@@ -39,12 +49,24 @@ export async function criarReservaPendente(
 }
 
 export async function confirmarReservaPorPagamento(
-  pagamentoId: string,
+  ref: { reservaId?: string; pagamentoId?: string },
   db = supabaseAdmin(),
 ): Promise<void> {
-  const { data: r } = await db
-    .from("reservas").select("*").eq("pagamento_id", pagamentoId).maybeSingle();
-  if (!r || r.status === "confirmada") return; // idempotent
-  await db.from("reservas").update({ status: "confirmada" }).eq("id", r.id);
+  const query = db.from("reservas").select("id, status, telefone, nome, valor_centavos, data");
+  const { data: r } = ref.reservaId
+    ? await query.eq("id", ref.reservaId).maybeSingle()
+    : await query.eq("pagamento_id", ref.pagamentoId).maybeSingle();
+  if (!r) return;
+
+  // Atomic, idempotent transition: only the call that flips pendente->confirmada
+  // proceeds to count the reservation, so duplicate webhooks can't double-count.
+  const { data: updated } = await db
+    .from("reservas")
+    .update({ status: "confirmada" })
+    .eq("id", r.id)
+    .eq("status", "pendente")
+    .select("id")
+    .maybeSingle();
+  if (!updated) return; // someone else already confirmed → do NOT double-count
   await registrarReservaConfirmada(r.telefone, r.nome, r.valor_centavos, r.data, db);
 }
