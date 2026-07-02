@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { getPaymentProvider } from "@/lib/payments";
+import { getPaymentProvider, isDemoMode } from "@/lib/payments";
 import { formatBRL } from "@/lib/money";
 
 export async function POST(req: NextRequest) {
@@ -24,5 +24,6 @@ export async function POST(req: NextRequest) {
   });
 
   await db.from("reservas").update({ pagamento_id: charge.pagamentoId }).eq("id", r.id);
-  return NextResponse.json(charge);
+  // In demo mode there's no real webhook — tell the client to simulate payment.
+  return NextResponse.json({ ...charge, demo: isDemoMode() });
 }

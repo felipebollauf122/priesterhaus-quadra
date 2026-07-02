@@ -1,26 +1,6 @@
-"use client";
-import { useEffect, useState } from "react";
-
-/** Live São Paulo clock for the LED strip. */
-function useRelogioSP() {
-  const [txt, setTxt] = useState("--:--");
-  useEffect(() => {
-    const fmt = () =>
-      new Intl.DateTimeFormat("pt-BR", {
-        timeZone: "America/Sao_Paulo",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-      }).format(new Date());
-    setTxt(fmt());
-    const t = setInterval(() => setTxt(fmt()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  return txt;
-}
+import { OktoberfestBanner } from "@/components/OktoberfestBanner";
 
 export function SignHeader({ subtitulo = "Reserva de Quadra" }: { subtitulo?: string }) {
-  const hora = useRelogioSP();
   return (
     <header className="relative px-4 pt-5 pb-4 text-center">
       {/* Edison string-lights */}
@@ -38,15 +18,8 @@ export function SignHeader({ subtitulo = "Reserva de Quadra" }: { subtitulo?: st
         {subtitulo}
       </p>
 
-      {/* Red LED status strip — decorative readout beside a legible label */}
-      <div className="led-panel mx-auto mt-4 flex max-w-[16rem] items-center justify-between px-3 py-1.5">
-        <span className="text-[0.6rem] uppercase tracking-widest text-cream-dim">
-          Casa do Padre
-        </span>
-        <span className="led text-lg" aria-label={`Horário atual ${hora}`}>
-          {hora}
-        </span>
-      </div>
+      {/* Oktoberfest decorative strip (steins, pretzel, hops) */}
+      <OktoberfestBanner />
     </header>
   );
 }

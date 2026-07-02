@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Charge = { qrCodeBase64: string; copiaECola: string };
+type Charge = { qrCodeBase64: string; copiaECola: string; demo?: boolean };
 
 const HOLD_SECONDS = 10 * 60;
 
@@ -34,6 +34,20 @@ export function PixPanel({
     return () => clearInterval(t);
   }, [reservaId, onConfirmado]);
 
+  // Demo mode: simulate a paid Pix after a few seconds so the preview reaches
+  // the confirmation screen (real Mercado Pago not configured yet).
+  useEffect(() => {
+    if (!charge.demo) return;
+    const t = setTimeout(() => {
+      fetch("/api/pagamento/demo-confirmar", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ reservaId }),
+      });
+    }, 6000);
+    return () => clearTimeout(t);
+  }, [charge.demo, reservaId]);
+
   // LED countdown of the 10-minute hold.
   useEffect(() => {
     const t = setInterval(() => {
@@ -52,9 +66,17 @@ export function PixPanel({
   const mm = String(Math.floor(restante / 60)).padStart(2, "0");
   const ss = String(restante % 60).padStart(2, "0");
 
+  const mime = charge.demo ? "image/svg+xml" : "image/png";
+
   return (
     <div className="enamel--free rounded-xl p-4 text-center">
       <p className="font-display text-2xl tracking-wide text-amber">Pague com Pix</p>
+
+      {charge.demo && (
+        <p className="mx-auto mt-2 inline-block rounded-full border border-croceta bg-croceta/15 px-3 py-0.5 text-[0.6rem] font-bold uppercase tracking-widest text-cream">
+          Modo demonstração
+        </p>
+      )}
 
       {/* LED hold countdown — the signature detail */}
       <div className="led-panel mx-auto mt-3 inline-flex items-center gap-2 px-3 py-1.5">
@@ -68,7 +90,7 @@ export function PixPanel({
 
       {charge.qrCodeBase64 && !expirado && (
         <img
-          src={`data:image/png;base64,${charge.qrCodeBase64}`}
+          src={`data:${mime};base64,${charge.qrCodeBase64}`}
           alt="QR Code Pix para pagamento"
           className="mx-auto my-4 h-56 w-56 rounded-lg bg-white p-2"
         />
@@ -90,7 +112,9 @@ export function PixPanel({
             {copiado ? "Código copiado ✓" : "Copiar código Pix (copia e cola)"}
           </button>
           <p className="mt-3 text-sm text-cream-dim" aria-live="polite">
-            Aguardando o Pix… a tela confirma sozinha.
+            {charge.demo
+              ? "Demonstração: simulando o pagamento… a tela confirma sozinha."
+              : "Aguardando o Pix… a tela confirma sozinha."}
           </p>
         </>
       )}
