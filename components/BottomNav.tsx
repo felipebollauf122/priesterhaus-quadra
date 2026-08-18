@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, CalendarDays, ClipboardList, Menu } from "lucide-react";
+import { Home, Search, CalendarDays, ChevronsDown } from "lucide-react";
 
 const items = [
   { href: "/", label: "Início", Icon: Home },
-  { href: "/reservar", label: "Reservar", Icon: CalendarDays },
-  { href: "/minhas-reservas", label: "Minhas Reservas", Icon: ClipboardList },
-  { href: "/contato", label: "Mais", Icon: Menu },
+  { href: "/reservar", label: "Reservar", Icon: Search },
+  { href: "/minhas-reservas", label: "Minhas Reservas", Icon: CalendarDays },
+  { href: "/contato", label: "Mais", Icon: ChevronsDown },
 ];
 
 export function BottomNav() {
