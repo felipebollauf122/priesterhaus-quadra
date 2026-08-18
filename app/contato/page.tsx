@@ -1,19 +1,27 @@
+import Image from "next/image";
+import { MessageCircle, MapPin } from "lucide-react";
 import { SignHeader } from "@/components/SignHeader";
 import { BottomNav } from "@/components/BottomNav";
-import { MessageCircle, MapPin } from "lucide-react";
 
 const WHATS = process.env.NEXT_PUBLIC_WHATSAPP ?? "5547884453086";
 
 export default function Contato() {
   return (
-    <main className="mx-auto max-w-md px-4 pb-28 text-center">
-      <SignHeader subtitulo="Contato" />
+    <main className="mx-auto max-w-md px-4 pb-28">
+      <SignHeader titulo="Contato" voltarHref="/" />
 
-      <div className="enamel--free bolt relative rounded-xl p-6 pt-7">
-        <span className="b3" aria-hidden />
-        <span className="b4" aria-hidden />
-        <p className="font-display text-3xl tracking-wide text-cream">Priester House</p>
-        <p className="mt-1 text-croceta font-semibold uppercase tracking-widest text-xs">
+      <div className="card p-6 text-center">
+        <Image
+          src="/priesterhaus-logo.png"
+          alt=""
+          width={96}
+          height={89}
+          className="mx-auto h-auto"
+        />
+        <p className="font-display mt-3 text-2xl font-bold uppercase tracking-wide text-cream">
+          Quadra Priesterhaus
+        </p>
+        <p className="mt-1 text-[0.68rem] font-semibold uppercase tracking-[0.25em] text-amber">
           Casa do Padre · Chopp Croceta
         </p>
         <p className="mt-3 flex items-center justify-center gap-1.5 text-sm text-cream-dim">
@@ -22,13 +30,13 @@ export default function Contato() {
 
         <a
           href={`https://wa.me/${WHATS}`}
-          className="brass mt-6 flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-display text-xl tracking-wide"
+          className="btn-whatsapp mt-6 flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 font-display text-base font-bold uppercase tracking-widest"
         >
-          <MessageCircle size={20} aria-hidden /> Falar no WhatsApp
+          <MessageCircle size={19} aria-hidden /> Falar no WhatsApp
         </a>
       </div>
 
-      <p className="mt-4 text-[0.7rem] text-cream-dim">
+      <p className="mt-4 text-center text-[0.7rem] text-cream-dim">
         Reservas de quadra e espaço · pague por Pix
       </p>
 

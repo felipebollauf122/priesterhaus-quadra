@@ -1,74 +1,110 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { SignHeader } from "@/components/SignHeader";
+import Link from "next/link";
+import Image from "next/image";
+import { CalendarDays, Clock } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
-import { DayPicker } from "@/components/DayPicker";
-import { SlotGrid } from "@/components/SlotGrid";
 import { todayInSP } from "@/lib/datetime";
 import { formatBRL } from "@/lib/money";
-import type { SlotState } from "@/lib/availability";
 
-function rotuloDia(d: string) {
-  const dt = new Date(`${d}T12:00:00Z`);
-  const dow = new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" }).format(dt);
-  const num = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", timeZone: "UTC" }).format(dt);
-  return `${dow} · ${num}`;
+function IconFutebol() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5l4 3-1.5 4.7h-5L8 10.5z" />
+      <path d="M12 3v4.5M16 10.5l4.3-1.4M14.5 15.2l2.7 3.8M9.5 15.2l-2.7 3.8M8 10.5L3.7 9.1" />
+    </svg>
+  );
+}
+function IconVolei() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3c1.5 3.5 1.5 7-.5 9.5M3.6 14.5c3.6-1.4 7-1 9 1.2M20.4 14.3c-3.7 1.3-7.2.6-9-1.3" />
+    </svg>
+  );
 }
 
 export default function Home() {
-  const router = useRouter();
-  const [dia, setDia] = useState(todayInSP(new Date()));
-  const [slots, setSlots] = useState<SlotState[]>([]);
   const [preco, setPreco] = useState(5000);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
-    fetch(`/api/disponibilidade?data=${dia}`)
+    fetch(`/api/disponibilidade?data=${todayInSP(new Date())}`)
       .then((r) => r.json())
-      .then((j) => {
-        setSlots(j.slots ?? []);
-        setPreco(j.preco ?? 5000);
-      })
-      .finally(() => setLoading(false));
-  }, [dia]);
-
-  const livres = slots.filter((s) => s.livre).length;
+      .then((j) => j?.preco && setPreco(j.preco))
+      .catch(() => {});
+  }, []);
 
   return (
-    <main className="mx-auto max-w-md pb-28">
-      <SignHeader />
-
-      <DayPicker value={dia} onChange={setDia} />
-
-      {/* Section header for the chosen day, with an LED "heartbeat" count */}
-      <div className="mt-6 mb-3 flex items-center justify-between px-4">
-        <h2 className="font-display text-xl capitalize tracking-wide text-cream">
-          {rotuloDia(dia)}
-        </h2>
-        <div className="led-panel flex items-center gap-2 px-2.5 py-1">
-          <span className="led text-sm nums">{String(livres).padStart(2, "0")}</span>
-          <span className="text-[0.55rem] uppercase tracking-widest text-cream-dim">livres</span>
-        </div>
-      </div>
-
-      {loading ? (
-        <div className="grid grid-cols-2 gap-3 px-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-[104px] animate-pulse rounded-lg bg-madeira" />
-          ))}
-        </div>
-      ) : (
-        <SlotGrid
-          slots={slots}
-          preco={preco}
-          onPick={(h) => router.push(`/reservar/${dia}/${h}`)}
+    <main className="mx-auto max-w-md px-4 pb-28">
+      {/* Brand hero */}
+      <header className="pt-8 text-center">
+        <Image
+          src="/priesterhaus-logo.png"
+          alt="Quadra Priesterhaus"
+          width={150}
+          height={139}
+          priority
+          className="mx-auto h-auto"
         />
-      )}
+        <p className="mt-2 text-[0.65rem] uppercase tracking-[0.45em] text-cream-dim">Quadra</p>
+        <h1 className="font-display text-3xl font-bold uppercase tracking-wide text-cream">
+          Priesterhaus
+        </h1>
+      </header>
 
-      <p className="mt-6 px-4 text-center text-[0.7rem] text-cream-dim">
-        Quadra coberta · {formatBRL(preco)} a hora · pague por Pix
+      <section className="mt-8 text-center">
+        <h2 className="font-display text-[1.65rem] font-bold uppercase leading-snug tracking-wide text-cream">
+          Reserve sua quadra
+          <br />e viva o jogo!
+        </h2>
+        <p className="mt-4 text-sm text-cream-dim">Aluguel da quadra por apenas</p>
+        <p className="mt-1 font-display text-4xl font-bold text-amber nums">
+          {formatBRL(preco)} <span className="text-xl font-semibold text-cream-dim">/ hora</span>
+        </p>
+
+        <div className="mt-4 flex items-center justify-center gap-6 text-sm text-cream-dim">
+          <span className="flex items-center gap-1.5"><IconFutebol /> Futebol</span>
+          <span className="flex items-center gap-1.5"><IconVolei /> Vôlei</span>
+        </div>
+
+        <Link
+          href="/reservar"
+          className="btn-gold mt-7 flex items-center justify-center gap-2 rounded-xl px-4 py-4 font-display text-lg font-bold uppercase tracking-widest"
+        >
+          <CalendarDays size={20} aria-hidden /> Reservar agora
+        </Link>
+      </section>
+
+      {/* Opening hours */}
+      <section className="card mt-8 p-5">
+        <h3 className="text-[0.7rem] font-bold uppercase tracking-[0.25em] text-amber">
+          Horários de funcionamento
+        </h3>
+        <div className="mt-4 space-y-4">
+          <div className="flex items-center gap-3">
+            <span className="grid h-9 w-9 place-items-center rounded-full border border-madeira-3 text-amber">
+              <Clock size={17} aria-hidden />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-cream">Segunda a Sexta</p>
+              <p className="text-sm text-cream-dim nums">17:00 às 22:00</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="grid h-9 w-9 place-items-center rounded-full border border-madeira-3 text-amber">
+              <Clock size={17} aria-hidden />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-cream">Sábado e Domingo</p>
+              <p className="text-sm text-cream-dim nums">11:00 às 22:00</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p className="mt-6 text-center text-[0.7rem] text-cream-dim">
+        Quadra coberta · pague por Pix · Jaraguá do Sul, SC
       </p>
 
       <BottomNav />

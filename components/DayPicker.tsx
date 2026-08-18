@@ -4,11 +4,11 @@ import { todayInSP } from "@/lib/datetime";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 /**
- * Monthly calendar — pick any future date (next month, next year…). Fixed grid,
- * no horizontal scroll. ‹ › step by month. Past days are disabled.
+ * Monthly calendar card — pick any future date. ‹ Month › header, 3-letter
+ * weekday row, selected day = filled gold disc. Past days are disabled.
  */
 
-const DIAS_SEMANA = ["D", "S", "T", "Q", "Q", "S", "S"];
+const DIAS_SEMANA = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
 const MESES = [
   "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
   "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
@@ -57,36 +57,32 @@ export function DayPicker({
   }
 
   return (
-    <section className="px-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="font-display text-xl tracking-wide text-cream">
+    <section className="card p-4">
+      <div className="mb-4 flex items-center justify-between">
+        <button
+          onClick={() => passo(-1)}
+          disabled={noMesAtual}
+          aria-label="Mês anterior"
+          className="grid h-9 w-9 place-items-center rounded-md text-amber disabled:opacity-30"
+        >
+          <ChevronLeft size={20} aria-hidden />
+        </button>
+        <h2 className="font-display text-lg font-bold uppercase tracking-[0.15em] text-cream">
           {MESES[mes]} <span className="text-cream-dim nums">{ano}</span>
         </h2>
-        <div className="flex gap-1">
-          <button
-            onClick={() => passo(-1)}
-            disabled={noMesAtual}
-            aria-label="Mês anterior"
-            className="grid h-9 w-9 place-items-center rounded-md border border-madeira-3 text-cream disabled:opacity-30"
-          >
-            <ChevronLeft size={18} aria-hidden />
-          </button>
-          <button
-            onClick={() => passo(1)}
-            aria-label="Próximo mês"
-            className="grid h-9 w-9 place-items-center rounded-md border border-madeira-3 text-cream"
-          >
-            <ChevronRight size={18} aria-hidden />
-          </button>
-        </div>
+        <button
+          onClick={() => passo(1)}
+          aria-label="Próximo mês"
+          className="grid h-9 w-9 place-items-center rounded-md text-amber"
+        >
+          <ChevronRight size={20} aria-hidden />
+        </button>
       </div>
 
       {/* weekday header */}
-      <div className="mb-1 grid grid-cols-7 gap-1 text-center text-[0.6rem] font-semibold uppercase tracking-wider text-cream-dim">
-        {DIAS_SEMANA.map((d, i) => (
-          <span key={i} className={i === 0 || i === 6 ? "text-croceta" : ""}>
-            {d}
-          </span>
+      <div className="mb-2 grid grid-cols-7 gap-1 text-center text-[0.58rem] font-bold tracking-wider text-cream-dim">
+        {DIAS_SEMANA.map((d) => (
+          <span key={d}>{d}</span>
         ))}
       </div>
 
@@ -95,8 +91,6 @@ export function DayPicker({
         {celulas.map((dia, i) => {
           if (dia === null) return <span key={`e${i}`} />;
           const iso = ymd(ano, mes, dia);
-          const dow = new Date(Date.UTC(ano, mes, dia)).getUTCDay();
-          const fds = dow === 0 || dow === 6;
           const passado = iso < hoje;
           const active = iso === value;
           const ehHoje = iso === hoje;
@@ -106,13 +100,13 @@ export function DayPicker({
               disabled={passado}
               onClick={() => onChange(iso)}
               aria-pressed={active}
-              className={`nums grid aspect-square place-items-center rounded-md border text-sm transition disabled:opacity-25 ${
+              className={`nums grid aspect-square place-items-center rounded-full text-sm transition disabled:opacity-25 ${
                 active
-                  ? "border-amber bg-[rgba(232,165,75,0.16)] font-bold text-amber"
+                  ? "btn-gold font-bold"
                   : ehHoje
-                  ? "border-amber/40 text-cream"
-                  : "border-transparent hover:border-madeira-3"
-              } ${fds && !active ? "text-croceta" : !active ? "text-cream" : ""}`}
+                  ? "border border-amber/50 text-amber"
+                  : "text-cream hover:bg-madeira-3/40"
+              }`}
             >
               {dia}
             </button>

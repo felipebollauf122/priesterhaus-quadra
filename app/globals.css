@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --brasa: #150E09;        /* base — charred plank */
-  --madeira: #2A1D12;      /* raked warm-lit wood, elevated surface */
-  --madeira-3: #3A2817;    /* plank highlight edge */
-  --amber: #E8A54B;        /* Edison light — CTA, active, accents */
-  --amber-deep: #C77E2E;   /* amber shadow side */
-  --croceta: #C0392B;      /* Croceta enamel red */
-  --croceta-dark: #8E2A20;
-  --cream: #F2E8D5;        /* placard/ticket paper, primary text */
-  --cream-dim: #C9BCA3;    /* secondary text */
-  --led: #FF2A1A;          /* 7-seg LED — decorative readout only */
-  --musgo: #6B7B4A;        /* confirmed/free state (always with a label too) */
+  --brasa: #17100A;        /* base — dark wood wall */
+  --madeira: #241A10;      /* card / elevated surface */
+  --madeira-3: #45351F;    /* card border, dividers, field edges */
+  --amber: #D8A94E;        /* gold — CTA, accents, price */
+  --amber-deep: #A97C2F;   /* gold shadow side */
+  --amber-light: #EFCB78;  /* gold highlight */
+  --croceta: #C65B4E;      /* unavailable / danger */
+  --cream: #F1E6CE;        /* primary text */
+  --cream-dim: #B3A488;    /* secondary text */
+  --musgo: #9DBB7E;        /* available / confirmed */
+  --whats: #2FA65A;        /* WhatsApp green */
 }
 
 @theme inline {
@@ -22,11 +22,10 @@
   --color-croceta: var(--croceta);
   --color-cream: var(--cream);
   --color-cream-dim: var(--cream-dim);
-  --color-led: var(--led);
   --color-musgo: var(--musgo);
+  --color-whats: var(--whats);
   --font-display: var(--font-display);
   --font-body: var(--font-body);
-  --font-led: var(--font-led);
 }
 
 html, body {
@@ -34,146 +33,130 @@ html, body {
   color: var(--cream);
 }
 
-/* ── Charred-wood wall: layered CSS, no image assets ─────────────── */
+/* ── Dark wood wall with faint hop-vine line art ─────────────────── */
 body {
   font-family: var(--font-body), system-ui, sans-serif;
   min-height: 100dvh;
   background-color: var(--brasa);
   background-image:
-    /* raked amber light from the Edison bulbs, top */
-    radial-gradient(140% 60% at 50% -8%, rgba(232,165,75,.14), transparent 60%),
+    /* hop vine, top right */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300' fill='none' stroke='%23D8A94E' stroke-width='1.1' opacity='0.055'%3E%3Cpath d='M290 290 C240 220 250 160 190 120 C140 88 120 60 40 20'/%3E%3Cpath d='M190 120 c-24 -6 -46 8 -50 28 c24 4 44 -8 50 -28z'/%3E%3Cpath d='M140 84 c-4 -24 12 -44 32 -46 c2 24 -12 42 -32 46z'/%3E%3Cellipse cx='100' cy='56' rx='11' ry='15'/%3E%3Cellipse cx='224' cy='150' rx='12' ry='16'/%3E%3Cellipse cx='70' cy='38' rx='8' ry='11'/%3E%3C/svg%3E"),
+    /* hop vine, left */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' stroke='%23D8A94E' stroke-width='1.1' opacity='0.045'%3E%3Cpath d='M10 10 C60 80 50 140 110 180 C160 212 180 240 250 270'/%3E%3Cpath d='M110 180 c24 6 46 -8 50 -28 c-24 -4 -44 8 -50 28z'/%3E%3Cellipse cx='160' cy='214' rx='11' ry='15'/%3E%3Cellipse cx='80' cy='120' rx='9' ry='12'/%3E%3C/svg%3E"),
+    /* warm glow, top */
+    radial-gradient(140% 55% at 50% -10%, rgba(216,169,78,.10), transparent 60%),
     /* soft knots / stains in the wood */
-    radial-gradient(40% 18% at 18% 30%, rgba(0,0,0,.35), transparent 70%),
-    radial-gradient(35% 15% at 82% 55%, rgba(0,0,0,.30), transparent 70%),
-    radial-gradient(30% 14% at 60% 80%, rgba(0,0,0,.28), transparent 70%),
+    radial-gradient(40% 18% at 18% 30%, rgba(0,0,0,.30), transparent 70%),
+    radial-gradient(35% 15% at 82% 55%, rgba(0,0,0,.26), transparent 70%),
     /* fine vertical grain */
     repeating-linear-gradient(90deg,
-      rgba(255,255,255,.015) 0 1px,
-      rgba(0,0,0,.06) 1px 2px,
+      rgba(255,255,255,.012) 0 1px,
+      rgba(0,0,0,.05) 1px 2px,
       transparent 2px 6px),
-    /* irregular plank seams */
+    /* plank seams */
     repeating-linear-gradient(90deg,
-      transparent 0 46px,
-      rgba(0,0,0,.55) 46px 48px,
-      rgba(255,180,90,.05) 48px 49px,
-      transparent 49px 96px),
+      transparent 0 54px,
+      rgba(0,0,0,.42) 54px 56px,
+      rgba(216,169,78,.04) 56px 57px,
+      transparent 57px 112px),
     /* night vignette */
-    radial-gradient(120% 120% at 50% 40%, transparent 55%, rgba(0,0,0,.55) 100%);
+    radial-gradient(120% 120% at 50% 40%, transparent 55%, rgba(0,0,0,.5) 100%);
   background-attachment: fixed;
-  background-size: cover, cover, cover, cover, auto, auto, cover;
+  background-position: top right, left 32%, center, center, center, center, center, center;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
+  background-size: 300px 300px, 260px 260px, cover, cover, cover, auto, auto, cover;
 }
 
 /* ── Type roles ──────────────────────────────────────────────────── */
 .font-display {
-  font-family: var(--font-display), sans-serif;
-  letter-spacing: .04em;
-  font-weight: 400;
+  font-family: var(--font-display), serif;
+  letter-spacing: .06em;
+  font-weight: 600;
 }
 .nums { font-variant-numeric: tabular-nums; }
 
-/* ── Metal illuminated sign letters (PRIESTERHAUS) ───────────────── */
-.metal-sign {
-  color: #FBF4E6;
-  text-shadow:
-    0 1px 0 #b9ac93,
-    0 2px 1px rgba(0,0,0,.6),
-    0 0 14px rgba(232,165,75,.55),
-    0 0 34px rgba(232,165,75,.30);
-}
-
-/* ── Edison string-lights row ────────────────────────────────────── */
-.edison {
-  display: flex; justify-content: center; gap: 26px;
-  height: 26px; align-items: flex-start;
-}
-.edison i {
-  width: 7px; height: 11px; border-radius: 0 0 50% 50% / 0 0 70% 70%;
-  background: radial-gradient(circle at 50% 35%, #FFE6A8, var(--amber) 55%, var(--amber-deep));
-  box-shadow: 0 0 8px 2px rgba(232,165,75,.7), 0 0 18px 6px rgba(232,165,75,.35);
-  animation: filament 4s ease-in-out infinite;
-}
-.edison i:nth-child(2n) { animation-delay: .7s; }
-.edison i:nth-child(3n) { animation-delay: 1.4s; }
-@keyframes filament { 0%,100% { opacity: 1 } 50% { opacity: .82 } }
-
-/* ── Red 7-segment LED readout (decorative accent) ───────────────── */
-.led {
-  font-family: var(--font-led), monospace;
-  color: var(--led);
-  letter-spacing: .12em;
-  text-shadow: 0 0 6px rgba(255,42,26,.75), 0 0 16px rgba(255,42,26,.35);
-  font-variant-numeric: tabular-nums;
-}
-.led-panel {
-  background:
-    linear-gradient(#0b0705, #050302);
-  border: 1px solid #000;
-  box-shadow: inset 0 1px 3px rgba(0,0,0,.9), 0 1px 0 rgba(255,180,90,.08);
-  border-radius: 4px;
-}
-
-/* ── Enamel placard (slot plaques, cards) ────────────────────────── */
-.enamel {
+/* ── Card (dark panel, thin gold border) ─────────────────────────── */
+.card, .enamel--free {
   position: relative;
   background:
-    linear-gradient(160deg, rgba(255,255,255,.06), transparent 40%),
-    var(--croceta);
-  border: 2px solid var(--cream);
-  box-shadow:
-    inset 0 0 0 3px var(--croceta),
-    inset 0 2px 6px rgba(255,255,255,.15),
-    0 6px 14px rgba(0,0,0,.45);
-  border-radius: 10px;
+    linear-gradient(165deg, rgba(216,169,78,.05), transparent 45%),
+    var(--madeira);
+  border: 1px solid rgba(216,169,78,.28);
+  box-shadow: 0 8px 22px rgba(0,0,0,.45);
+  border-radius: 14px;
 }
-.enamel--free {
-  background:
-    linear-gradient(160deg, rgba(255,255,255,.10), transparent 45%),
-    #241A12;
-  border-color: var(--amber);
-  box-shadow:
-    inset 0 0 0 2px rgba(232,165,75,.35),
-    0 6px 14px rgba(0,0,0,.45);
+.card--soft {
+  background: rgba(36,26,16,.72);
+  border: 1px solid rgba(216,169,78,.16);
+  border-radius: 14px;
 }
-.enamel--taken {
-  background: repeating-linear-gradient(45deg,
-    #241A12 0 9px, #1c140d 9px 18px);
-  border-color: #4a3d2c;
-  box-shadow: inset 0 2px 8px rgba(0,0,0,.6);
-  opacity: .78;
-}
-/* corner "bolts" */
-.bolt::before, .bolt::after,
-.bolt > .b3, .bolt > .b4 {
-  content: ""; position: absolute; width: 6px; height: 6px; border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #fff6e0, #9a8a6a 70%, #4a3d2c);
-}
-.bolt::before { top: 6px; left: 6px; }
-.bolt::after  { top: 6px; right: 6px; }
-.bolt > .b3   { bottom: 6px; left: 6px; }
-.bolt > .b4   { bottom: 6px; right: 6px; }
 
-/* ── Brass / amber CTA button ────────────────────────────────────── */
-.brass {
-  background: linear-gradient(180deg, #F1B865, var(--amber) 45%, var(--amber-deep));
-  color: #1c1206;
-  border: 1px solid rgba(255,255,255,.35);
-  box-shadow: 0 3px 0 var(--amber-deep), 0 8px 18px rgba(0,0,0,.45);
-  text-shadow: 0 1px 0 rgba(255,255,255,.35);
+/* ── Gold CTA button ─────────────────────────────────────────────── */
+.brass, .btn-gold {
+  background: linear-gradient(180deg, var(--amber-light), var(--amber) 48%, var(--amber-deep));
+  color: #2A1B08;
+  font-weight: 600;
+  border: 1px solid rgba(255,244,214,.4);
+  box-shadow: 0 2px 0 var(--amber-deep), 0 8px 18px rgba(0,0,0,.45);
+  text-shadow: 0 1px 0 rgba(255,255,255,.3);
 }
-.brass:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--amber-deep), 0 4px 10px rgba(0,0,0,.4); }
+.brass:active, .btn-gold:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--amber-deep), 0 4px 10px rgba(0,0,0,.4);
+}
+.btn-outline {
+  border: 1px solid rgba(216,169,78,.55);
+  color: var(--amber);
+  font-weight: 600;
+  background: rgba(216,169,78,.06);
+}
+.btn-whatsapp {
+  background: linear-gradient(180deg, #3DBD6C, var(--whats) 55%, #237E44);
+  color: #fff;
+  font-weight: 600;
+  border: 1px solid rgba(255,255,255,.25);
+  box-shadow: 0 2px 0 #1E6B3A, 0 8px 18px rgba(0,0,0,.45);
+}
+.btn-whatsapp:active { transform: translateY(2px); box-shadow: 0 0 0 #1E6B3A, 0 4px 10px rgba(0,0,0,.4); }
+
+/* ── Status pills ────────────────────────────────────────────────── */
+.pill {
+  display: inline-flex; align-items: center;
+  border-radius: 999px;
+  padding: .2rem .65rem;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.pill--ok   { background: rgba(93,123,76,.30); color: var(--musgo); border: 1px solid rgba(157,187,126,.35); }
+.pill--no   { background: rgba(123,45,38,.35); color: #E0988D; border: 1px solid rgba(198,91,78,.35); }
+.pill--gold { background: rgba(216,169,78,.16); color: var(--amber); border: 1px solid rgba(216,169,78,.45); }
+.pill--dim  { background: rgba(179,164,136,.12); color: var(--cream-dim); border: 1px solid rgba(179,164,136,.25); }
+
+/* ── Legacy no-ops (old enamel plaque decorations) ───────────────── */
+.enamel--taken {
+  background: rgba(23,16,10,.6);
+  border: 1px solid rgba(69,53,31,.6);
+  border-radius: 14px;
+  opacity: .75;
+}
 
 /* form fields read as fillable, not holes */
 input, select, textarea {
-  background: linear-gradient(#120c07, #1b120b);
-  box-shadow: inset 0 2px 5px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.02);
+  background: linear-gradient(#120c07, #1b130a);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.5), inset 0 0 0 1px rgba(216,169,78,.06);
+  border-radius: 10px;
 }
-input::placeholder { color: rgba(201,188,163,.5); }
+input::placeholder, textarea::placeholder { color: rgba(179,164,136,.55); }
 
 /* focus visibility (a11y) */
-:where(button, a, input, select, [tabindex]):focus-visible {
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
 }
+
+/* thin gold divider used inside cards */
+.divider-gold { border-top: 1px solid rgba(216,169,78,.18); }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

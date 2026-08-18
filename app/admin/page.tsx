@@ -1,125 +1,162 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { LogOut } from "lucide-react";
+import { useAdminAuth } from "@/lib/admin-context";
 import { formatBRL } from "@/lib/money";
-import { formatPhone } from "@/lib/phone";
+import { formatFaixaHoras } from "@/lib/horas";
 
-const statusCls: Record<string, string> = {
-  confirmada: "text-musgo",
-  pendente: "text-amber",
-  cancelada: "text-cream-dim line-through",
-  expirada: "text-cream-dim",
+type GrupoResumo = {
+  data: string; horas: number[]; nome: string; telefone: string; totalCentavos: number;
 };
 
-export default function Admin() {
-  const [senha, setSenha] = useState("");
-  const [autenticado, setAutenticado] = useState(false);
-  const [reservas, setReservas] = useState<any[]>([]);
-  const [erro, setErro] = useState("");
+type Dashboard = {
+  faturadoHojeCentavos: number;
+  reservasHoje: number;
+  horasAlugadasHoje: number;
+  horasDisponiveisHoje: number;
+  taxaOcupacaoHoje: number;
+  proximaReserva: GrupoResumo | null;
+  proximasReservas: GrupoResumo[];
+  faturamentoMesCentavos: number;
+  serieMes: { dia: number; centavos: number }[];
+};
 
-  async function carregar() {
-    setErro("");
-    const r = await fetch("/api/admin", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-admin-password": senha },
-      body: JSON.stringify({ acao: "listar" }),
-    });
-    if (r.status === 401) {
-      setErro("Senha incorreta.");
-      return;
-    }
-    const j = await r.json();
-    setReservas(j.reservas);
-    setAutenticado(true);
-  }
-  async function cancelar(id: string) {
-    await fetch("/api/admin", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-admin-password": senha },
-      body: JSON.stringify({ acao: "cancelar", id }),
-    });
-    carregar();
-  }
+function Stat({ rotulo, valor, sub }: { rotulo: string; valor: string; sub?: string }) {
+  return (
+    <div className="card p-4">
+      <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-cream-dim">{rotulo}</p>
+      <p className="font-display mt-1 text-2xl font-bold text-amber nums">{valor}</p>
+      {sub && <p className="mt-0.5 text-xs text-cream-dim">{sub}</p>}
+    </div>
+  );
+}
 
-  if (!autenticado) {
-    return (
-      <main className="mx-auto max-w-sm px-4 py-20">
-        <h1 className="font-display text-4xl tracking-wide text-cream text-center">
-          Painel
-        </h1>
-        <p className="mb-6 text-center text-xs uppercase tracking-[0.3em] text-amber">
-          Priester House
-        </p>
-        <div className="enamel--free rounded-xl p-5">
-          <label className="block text-sm text-cream-dim">
-            Senha
-            <input
-              type="password"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && carregar()}
-              className="mt-1 w-full rounded-lg border border-madeira-3 bg-brasa p-3 text-cream focus:border-amber"
-            />
-          </label>
-          {erro && (
-            <p className="mt-2 text-sm text-croceta" role="alert">
-              {erro}
-            </p>
-          )}
-          <button
-            onClick={carregar}
-            className="brass mt-4 w-full rounded-xl px-4 py-3 font-display text-xl tracking-wide"
-          >
-            Entrar
-          </button>
-        </div>
-      </main>
-    );
-  }
+export default function AdminDashboard() {
+  const { nome, chamar, sair } = useAdminAuth();
+  const [dash, setDash] = useState<Dashboard | null>(null);
+
+  useEffect(() => {
+    chamar("dashboard").then(setDash);
+  }, []);
+
+  const maxDia = dash ? Math.max(...dash.serieMes.map((d) => d.centavos), 1) : 1;
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="font-display text-3xl tracking-wide text-cream">Agenda</h1>
-      <p className="mb-4 text-xs uppercase tracking-widest text-cream-dim">
-        {reservas.length} reservas
-      </p>
-      <div className="overflow-hidden rounded-xl border border-madeira-3">
-        <table className="w-full text-sm nums">
-          <thead className="bg-madeira text-[0.65rem] uppercase tracking-wider text-cream-dim">
-            <tr>
-              <th className="p-2 text-left">Data</th>
-              <th className="p-2">Hora</th>
-              <th className="p-2 text-left">Cliente</th>
-              <th className="p-2">Status</th>
-              <th className="p-2">Valor</th>
-              <th className="p-2"></th>
-            </tr>
-          </thead>
-          <tbody>
-            {reservas.map((r) => (
-              <tr key={r.id} className="border-t border-madeira-3">
-                <td className="p-2">{r.data}</td>
-                <td className="p-2 text-center font-semibold text-cream">{r.hora_inicio}:00</td>
-                <td className="p-2 text-cream-dim">
-                  {r.nome}
-                  <br />
-                  <span className="text-xs">{formatPhone(r.telefone)}</span>
-                </td>
-                <td className={`p-2 text-center text-xs font-bold uppercase ${statusCls[r.status] ?? "text-cream"}`}>
-                  {r.status}
-                </td>
-                <td className="p-2 text-center text-amber">{formatBRL(r.valor_centavos)}</td>
-                <td className="p-2 text-right">
-                  {r.status !== "cancelada" && (
-                    <button onClick={() => cancelar(r.id)} className="text-xs font-semibold text-croceta">
-                      Cancelar
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <main className="mx-auto max-w-4xl px-4 py-8">
+      <div className="flex items-center justify-between">
+        <h1 className="font-display text-2xl font-bold uppercase tracking-[0.12em] text-cream">
+          Dashboard
+        </h1>
+        <div className="flex items-center gap-4">
+          {nome && <p className="text-sm text-cream-dim">Olá, {nome}</p>}
+          <button
+            onClick={sair}
+            className="flex items-center gap-1.5 text-xs font-semibold text-croceta"
+          >
+            <LogOut size={14} aria-hidden /> Sair
+          </button>
+        </div>
       </div>
+
+      {!dash ? (
+        <p className="mt-10 text-center text-cream-dim">Carregando…</p>
+      ) : (
+        <>
+          {/* Stat cards */}
+          <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <Stat
+              rotulo="Faturamento hoje"
+              valor={formatBRL(dash.faturadoHojeCentavos)}
+              sub={`${dash.reservasHoje} ${dash.reservasHoje === 1 ? "reserva" : "reservas"}`}
+            />
+            <Stat
+              rotulo="Reservas hoje"
+              valor={String(dash.reservasHoje)}
+              sub={
+                dash.proximaReserva
+                  ? `Próxima: ${String(dash.proximaReserva.horas[0]).padStart(2, "0")}:00`
+                  : "Sem próxima reserva"
+              }
+            />
+            <Stat
+              rotulo="Horas alugadas"
+              valor={`${dash.horasAlugadasHoje}h`}
+              sub={`de ${dash.horasDisponiveisHoje}h disponíveis`}
+            />
+            <Stat
+              rotulo="Taxa de ocupação"
+              valor={`${Math.round(dash.taxaOcupacaoHoje * 100)}%`}
+              sub="Hoje"
+            />
+          </div>
+
+          <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            {/* Upcoming reservations */}
+            <div className="card p-5">
+              <h2 className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-cream-dim">
+                Próximas reservas
+              </h2>
+              {dash.proximasReservas.length === 0 ? (
+                <p className="mt-4 text-sm text-cream-dim">
+                  Tudo tranquilo por aqui. Nenhuma reserva agendada.
+                </p>
+              ) : (
+                <ul className="mt-3 divide-y divide-madeira-3/60">
+                  {dash.proximasReservas.map((g, i) => (
+                    <li key={i} className="flex items-center justify-between py-2.5 text-sm">
+                      <span>
+                        <span className="font-semibold text-cream nums">
+                          {formatFaixaHoras(g.horas)}
+                        </span>
+                        <span className="ml-2 text-cream-dim">{g.nome}</span>
+                      </span>
+                      <span className="flex items-center gap-3">
+                        <span className="text-xs text-cream-dim nums">{g.horas.length}h</span>
+                        <span className="text-amber nums">{formatBRL(g.totalCentavos)}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Link
+                href="/admin/agenda"
+                className="divider-gold mt-3 block pt-3 text-center text-xs font-bold uppercase tracking-[0.18em] text-amber"
+              >
+                Ver agenda completa
+              </Link>
+            </div>
+
+            {/* Monthly revenue chart */}
+            <div className="card p-5">
+              <h2 className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-cream-dim">
+                Faturamento (mês)
+              </h2>
+              <p className="font-display mt-1 text-3xl font-bold text-amber nums">
+                {formatBRL(dash.faturamentoMesCentavos)}
+              </p>
+              <div className="mt-4 flex h-28 items-end gap-[2px]" aria-hidden>
+                {dash.serieMes.map((d) => (
+                  <span
+                    key={d.dia}
+                    title={`Dia ${d.dia}: ${formatBRL(d.centavos)}`}
+                    className="flex-1 rounded-t-sm bg-amber/85"
+                    style={{
+                      height: d.centavos > 0 ? `${Math.max((d.centavos / maxDia) * 100, 4)}%` : "2px",
+                      opacity: d.centavos > 0 ? 1 : 0.25,
+                    }}
+                  />
+                ))}
+              </div>
+              <div className="mt-1.5 flex justify-between text-[0.6rem] text-cream-dim nums" aria-hidden>
+                {[1, 5, 10, 15, 20, 25, dash.serieMes.length].map((d) => (
+                  <span key={d}>{d}</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
     </main>
   );
 }

@@ -1,25 +1,34 @@
-import { OktoberfestBanner } from "@/components/OktoberfestBanner";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
-export function SignHeader({ subtitulo = "Reserva de Quadra" }: { subtitulo?: string }) {
+/**
+ * Inner-page header: optional back arrow + engraved display title + support
+ * line, matching the "Escolha a data / Escolha o horário" screens.
+ */
+export function SignHeader({
+  titulo,
+  subtitulo,
+  voltarHref,
+}: {
+  titulo: string;
+  subtitulo?: string;
+  voltarHref?: string;
+}) {
   return (
-    <header className="relative px-4 pt-5 pb-4 text-center">
-      {/* Edison string-lights */}
-      <div aria-hidden className="edison mb-4">
-        {Array.from({ length: 9 }).map((_, i) => (
-          <i key={i} />
-        ))}
-      </div>
-
-      {/* Metal illuminated wordmark */}
-      <h1 className="font-display metal-sign text-5xl sm:text-6xl leading-none">
-        PRIESTERHAUS
+    <header className="px-4 pt-6 pb-5">
+      {voltarHref && (
+        <Link
+          href={voltarHref}
+          aria-label="Voltar"
+          className="mb-4 grid h-10 w-10 place-items-center rounded-lg border border-madeira-3 text-cream"
+        >
+          <ArrowLeft size={20} aria-hidden />
+        </Link>
+      )}
+      <h1 className="font-display text-[1.7rem] font-bold uppercase leading-tight tracking-wide text-cream">
+        {titulo}
       </h1>
-      <p className="mt-1 text-[0.7rem] uppercase tracking-[0.4em] text-amber">
-        {subtitulo}
-      </p>
-
-      {/* Oktoberfest decorative strip (steins, pretzel, hops) */}
-      <OktoberfestBanner />
+      {subtitulo && <p className="mt-1.5 text-sm text-cream-dim">{subtitulo}</p>}
     </header>
   );
 }
