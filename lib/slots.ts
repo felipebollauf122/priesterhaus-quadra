@@ -1,4 +1,5 @@
-import { isWeekend, type DateStr } from "@/lib/datetime";
+import { weekdayOf, type DateStr } from "@/lib/datetime";
+import { HORARIOS_PADRAO, type Horario } from "@/lib/horarios";
 
 function range(start: number, endInclusive: number): number[] {
   const out: number[] = [];
@@ -6,10 +7,17 @@ function range(start: number, endInclusive: number): number[] {
   return out;
 }
 
-export function slotsForDate(data: DateStr): number[] {
-  return isWeekend(data) ? range(11, 21) : range(17, 21);
+export function slotsForDate(data: DateStr, horarios: Horario[] = HORARIOS_PADRAO): number[] {
+  const dia = weekdayOf(data);
+  const h = horarios.find((x) => x.dia_semana === dia);
+  if (!h || !h.ativo) return [];
+  return range(h.hora_abertura, h.hora_fechamento - 1);
 }
 
-export function isValidSlot(data: DateStr, hora: number): boolean {
-  return slotsForDate(data).includes(hora);
+export function isValidSlot(
+  data: DateStr,
+  hora: number,
+  horarios: Horario[] = HORARIOS_PADRAO,
+): boolean {
+  return slotsForDate(data, horarios).includes(hora);
 }

@@ -1,18 +1,23 @@
 # Priester House — Reserva de Quadra
 
 Site + PWA para os clientes da **Priester House** reservarem e pagarem (Pix) a quadra
-coberta. Agenda em tempo real (sem reserva dupla), pagamento via Mercado Pago, painel
-admin, e estética alemã rústica de cervejaria.
+coberta. Agenda em tempo real (sem reserva dupla), reserva de 1 ou várias horas seguidas
+num Pix só, pagamento via Mercado Pago, painel admin completo (agenda, reservas,
+relatórios, configurações), e estética alemã rústica de cervejaria.
 
-**Stack:** Next.js 16 (App Router) · React 19 · Tailwind CSS v4 · Supabase (Postgres) ·
-Mercado Pago (Pix) · Vitest · deploy na Vercel.
+**Stack:** Next.js 16 (App Router) · React 19 · Tailwind CSS v4 · Supabase (Postgres +
+Auth) · Mercado Pago (Pix) · Vitest · deploy na Vercel.
 
 ## Regras
 
-- 1 quadra coberta, slots de 1h, **R$ 50,00/hora**.
-- Seg–Sex 17h–22h · Sáb–Dom 11h–22h · fuso America/Sao_Paulo.
-- Reserva pendente segura o horário por **10 minutos**; sem pagamento, expira e libera.
-- Cliente sem login (identificado pelo telefone normalizado).
+- 1 quadra coberta (arquitetura já suporta mais no futuro, tabela `quadras`).
+- Preço e horário de funcionamento **configuráveis** pelo admin (`/admin/configuracoes`);
+  hoje começam em R$ 50,00/hora, Seg–Sex 17h–22h, Sáb–Dom 11h–22h, fuso America/Sao_Paulo.
+- Reserva de 1 até N horas **seguidas** (sem buracos) num único Pix; limite min/máx de
+  horas também configurável.
+- Reserva pendente segura o(s) horário(s) por **10 minutos**; sem pagamento, expira e libera.
+- Cliente sem login (identificado pelo telefone normalizado). Admin com login (e-mail/senha
+  via Supabase Auth).
 
 ## Desenvolvimento local
 
@@ -35,7 +40,6 @@ Copie `.env.example` para `.env.local` e preencha:
 | `SUPABASE_SERVICE_ROLE_KEY` | Chave de serviço (secreta, só no servidor) | Supabase → Settings → API |
 | `MERCADOPAGO_ACCESS_TOKEN` | Access Token do Mercado Pago | Mercado Pago → Suas integrações → Credenciais |
 | `MERCADOPAGO_WEBHOOK_SECRET` | (reservado, opcional) | — |
-| `ADMIN_PASSWORD` | Senha do painel `/admin` | você define |
 | `NEXT_PUBLIC_SITE_URL` | URL pública do site | ex.: `https://reserva.priesterhouse.com.br` |
 | `CRON_SECRET` | Segredo do cron de limpeza | você define (o mesmo na Vercel) |
 | `NEXT_PUBLIC_WHATSAPP` | WhatsApp da lanchonete (formato wa.me) | ex.: `5547884453086` |
@@ -45,14 +49,34 @@ Copie `.env.example` para `.env.local` e preencha:
 
 ## Banco de dados (Supabase)
 
-Aplique a migration uma vez, no seu projeto Supabase:
+Aplique as migrations **em ordem**, uma vez, no seu projeto Supabase:
 
 1. Supabase → **SQL Editor** → cole o conteúdo de
    [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) → **Run**.
+2. Repita com [`supabase/migrations/0002_arquitetura.sql`](supabase/migrations/0002_arquitetura.sql).
 
-Isso cria as tabelas `reservas`, `clientes`, `bloqueios` e o índice único parcial
-`reservas_slot_ativo` — é ele que **impede reserva dupla** no nível do banco (dois
-pedidos no mesmo dia/hora: o segundo é recusado).
+A `0001` cria `reservas`, `clientes`, `bloqueios` e o índice único parcial
+`reservas_slot_ativo` — é ele que **impede reserva dupla** no nível do banco. A `0002`
+adiciona `quadras`, `horarios_funcionamento`, `configuracoes_reserva`, `perfis`,
+`logs_admin`, a função `criar_reserva_grupo` (reserva atômica de várias horas, tudo-ou-nada)
+e RLS nas tabelas — nada é destruído, tudo via `alter table`/`create if not exists`.
+
+### Criar o primeiro admin (Supabase Auth)
+
+O painel `/admin` usa login por e-mail/senha do Supabase Auth (não é mais senha única em
+env var). Pra criar o primeiro usuário admin:
+
+1. Supabase → **Authentication → Users → Add user** → informe e-mail e senha, e marque
+   "Auto Confirm User".
+2. Supabase → **SQL Editor** → rode (trocando o e-mail):
+
+   ```sql
+   insert into perfis (id, nome, role)
+   select id, 'Felipe', 'admin' from auth.users where email = 'seu-email@exemplo.com';
+   ```
+
+Sem uma linha em `perfis`, o login até funciona no Supabase Auth mas a API do admin
+recusa (401) — é a tabela `perfis` que autoriza, não só estar autenticado.
 
 ## Mercado Pago (Pix)
 
@@ -89,17 +113,29 @@ memória do negócio, e o banco fica sempre enxuto (cabe folgado no plano gráti
 
 ## Painel admin
 
-Acesse `/admin`, entre com `ADMIN_PASSWORD`. Dá para ver a agenda, **cancelar** reservas e
-**bloquear** horários (manutenção, evento, chuva).
+Acesse `/admin` e entre com e-mail/senha (ver "Criar o primeiro admin" acima).
+
+- **Painel** (`/admin`) — faturamento e reservas de hoje, próxima reserva.
+- **Agenda** (`/admin/agenda`) — visão do dia, cancelar reserva, bloquear horário/dia.
+- **Reservas** (`/admin/reservas`) — lista com filtros/busca e criação manual (reserva
+  presencial, confirmada na hora, sem Pix).
+- **Relatórios** (`/admin/relatorios`) — faturamento, nº de reservas, horas alugadas,
+  ticket médio, taxa de ocupação por período.
+- **Configurações** (`/admin/configuracoes`) — preço/hora e limites de duração da reserva.
+
+Toda ação do admin fica registrada em `logs_admin` (auditoria).
 
 ## Estrutura
 
 ```
-app/            páginas (home, reservar, confirmação, minhas-reservas, contato, admin)
+app/            páginas (home, reservar, confirmação, minhas-reservas, contato, admin/*)
   api/          rotas de servidor (disponibilidade, reservas, pagamento, webhook, admin, cron)
-components/     UI (SignHeader, BottomNav, DayPicker, SlotGrid, PixPanel)
-lib/            lógica pura + integrações (slots, phone, money, datetime, availability,
-                reservations, customers, supabase/, payments/)
-supabase/       migration SQL
-tests/          testes Vitest (money, phone, datetime, slots, availability, reservations)
+components/     UI (SignHeader, BottomNav, DayPicker, SlotGrid, SummaryBar, PixPanel,
+                admin/AdminNav)
+lib/            lógica pura + integrações (slots, horas, phone, money, datetime,
+                availability, reservations, customers, quadras, horarios, bloqueios,
+                configuracoes, relatorios, logs, admin-auth, admin-context, supabase/,
+                payments/)
+supabase/       migrations SQL (0001 init, 0002 arquitetura ampliada)
+tests/          testes Vitest (money, phone, datetime, slots, horas, availability, reservations)
 ```

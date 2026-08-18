@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { computeSlots } from "@/lib/availability";
-import { PRECO_HORA_CENTAVOS } from "@/lib/money";
+import { getHorariosFuncionamento } from "@/lib/horarios";
+import { getHorasBloqueadas } from "@/lib/bloqueios";
+import { getQuadraAtiva } from "@/lib/quadras";
+import { slotsForDate } from "@/lib/slots";
 
 export async function GET(req: NextRequest) {
   const data = req.nextUrl.searchParams.get("data");
@@ -17,17 +20,18 @@ export async function GET(req: NextRequest) {
     .eq("status", "pendente")
     .lt("expira_em", new Date().toISOString());
 
-  const [{ data: res }, { data: blk }] = await Promise.all([
+  const [horarios, quadra, { data: res }] = await Promise.all([
+    getHorariosFuncionamento(db),
+    getQuadraAtiva(db),
     db.from("reservas").select("hora_inicio").eq("data", data)
       .in("status", ["pendente", "confirmada"]),
-    db.from("bloqueios").select("hora_inicio").eq("data", data),
   ]);
+  const bloqueados = await getHorasBloqueadas(data, slotsForDate(data, horarios), db);
 
   const ocupados = (res ?? []).map((r) => r.hora_inicio);
-  const bloqueados = (blk ?? []).map((b) => b.hora_inicio);
   return NextResponse.json({
     data,
-    preco: PRECO_HORA_CENTAVOS,
-    slots: computeSlots(data, ocupados, bloqueados),
+    preco: quadra.preco_hora_centavos,
+    slots: computeSlots(data, ocupados, bloqueados, horarios),
   });
 }

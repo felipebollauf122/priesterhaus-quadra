@@ -2,28 +2,37 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { getPaymentProvider, isDemoMode } from "@/lib/payments";
 import { formatBRL } from "@/lib/money";
+import { formatFaixaHoras } from "@/lib/horas";
 
 export async function POST(req: NextRequest) {
-  const { reservaId } = await req.json().catch(() => ({}));
-  if (!reservaId) return NextResponse.json({ error: "reservaId ausente" }, { status: 400 });
+  const { grupoId } = await req.json().catch(() => ({}));
+  if (!grupoId) return NextResponse.json({ error: "grupoId ausente" }, { status: 400 });
 
   const db = supabaseAdmin();
-  const { data: r } = await db.from("reservas").select("*").eq("id", reservaId).maybeSingle();
-  if (!r || r.status !== "pendente") {
+  const { data: linhas } = await db
+    .from("reservas").select("*").eq("grupo_id", grupoId).order("hora_inicio");
+  if (!linhas || linhas.length === 0) {
     return NextResponse.json({ error: "reserva indisponível" }, { status: 409 });
   }
-  if (r.pagamento_id) {
+  if (linhas.some((r) => r.status !== "pendente")) {
+    return NextResponse.json({ error: "reserva indisponível" }, { status: 409 });
+  }
+  if (linhas.some((r) => r.pagamento_id)) {
     return NextResponse.json({ error: "pagamento_ja_iniciado" }, { status: 409 });
   }
 
+  const valorTotal = linhas.reduce((s, r) => s + r.valor_centavos, 0);
+  const horas = linhas.map((r) => r.hora_inicio);
+  const primeira = linhas[0];
+
   const charge = await getPaymentProvider().criarCobrancaPix({
-    valorCentavos: r.valor_centavos,
-    descricao: `Quadra Priester House ${r.data} ${r.hora_inicio}h (${formatBRL(r.valor_centavos)})`,
-    referenciaExterna: r.id,
+    valorCentavos: valorTotal,
+    descricao: `Quadra Priester House ${primeira.data} ${formatFaixaHoras(horas)} (${formatBRL(valorTotal)})`,
+    referenciaExterna: grupoId,
     emailPagador: undefined,
   });
 
-  await db.from("reservas").update({ pagamento_id: charge.pagamentoId }).eq("id", r.id);
+  await db.from("reservas").update({ pagamento_id: charge.pagamentoId }).eq("grupo_id", grupoId);
   // In demo mode there's no real webhook — tell the client to simulate payment.
   return NextResponse.json({ ...charge, demo: isDemoMode() });
 }

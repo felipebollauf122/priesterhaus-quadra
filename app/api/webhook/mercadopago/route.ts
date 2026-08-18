@@ -7,7 +7,7 @@ export async function POST(req: NextRequest) {
   if (result?.pago) {
     try {
       await confirmarReservaPorPagamento({
-        reservaId: result.referenciaExterna,
+        grupoId: result.referenciaExterna,
         pagamentoId: result.pagamentoId,
       });
     } catch (e) {

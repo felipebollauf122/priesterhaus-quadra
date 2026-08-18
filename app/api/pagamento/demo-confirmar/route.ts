@@ -11,10 +11,10 @@ export async function POST(req: NextRequest) {
   if (!isDemoMode()) {
     return NextResponse.json({ error: "não encontrado" }, { status: 404 });
   }
-  const { reservaId } = await req.json().catch(() => ({}));
-  if (!reservaId) {
-    return NextResponse.json({ error: "reservaId ausente" }, { status: 400 });
+  const { grupoId } = await req.json().catch(() => ({}));
+  if (!grupoId) {
+    return NextResponse.json({ error: "grupoId ausente" }, { status: 400 });
   }
-  await confirmarReservaPorPagamento({ reservaId });
+  await confirmarReservaPorPagamento({ grupoId });
   return NextResponse.json({ ok: true });
 }

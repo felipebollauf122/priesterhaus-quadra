@@ -1,72 +1,153 @@
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { isValidSlot } from "@/lib/slots";
 import { normalizePhone } from "@/lib/phone";
-import { PRECO_HORA_CENTAVOS } from "@/lib/money";
 import { registrarReservaConfirmada } from "@/lib/customers";
+import { getQuadraAtiva } from "@/lib/quadras";
+import { getHorariosFuncionamento } from "@/lib/horarios";
+import { getConfiguracaoReserva } from "@/lib/configuracoes";
+import { somaCentavos, saoContiguas, gerarCodigoReserva } from "@/lib/horas";
 
 export const HOLD_MINUTES = 10;
 
-type CriarInput = {
-  data: string; hora: number; nome: string; telefone: string; tipoJogo?: string;
+type CriarGrupoInput = {
+  data: string; horas: number[]; nome: string; telefone: string;
+  tipoJogo?: string; observacao?: string;
 };
 
-export async function criarReservaPendente(
-  input: CriarInput,
+export type ReservaGrupoOk = {
+  ok: true; grupoId: string; codigo: string; reservaIds: string[]; valorCentavos: number;
+};
+
+export async function criarReservaGrupo(
+  input: CriarGrupoInput,
   db = supabaseAdmin(),
-): Promise<{ ok: true; id: string } | { ok: false; erro: string }> {
-  if (!isValidSlot(input.data, input.hora)) return { ok: false, erro: "slot_invalido" };
+): Promise<ReservaGrupoOk | { ok: false; erro: string }> {
+  const horas = [...new Set(input.horas)];
+  if (horas.length === 0) return { ok: false, erro: "sem_horarios" };
+  if (!saoContiguas(horas)) return { ok: false, erro: "horarios_nao_contiguos" };
+
+  const [horarios, config, quadra] = await Promise.all([
+    getHorariosFuncionamento(db),
+    getConfiguracaoReserva(db),
+    getQuadraAtiva(db),
+  ]);
+
+  if (horas.length < config.horasMinimas || horas.length > config.horasMaximas) {
+    return { ok: false, erro: "duracao_invalida" };
+  }
+  if (!horas.every((h) => isValidSlot(input.data, h, horarios))) {
+    return { ok: false, erro: "slot_invalido" };
+  }
   const tel = normalizePhone(input.telefone);
   if (!tel) return { ok: false, erro: "telefone_invalido" };
   if (!input.nome?.trim()) return { ok: false, erro: "nome_obrigatorio" };
 
   const expira = new Date(Date.now() + HOLD_MINUTES * 60_000).toISOString();
+  const valorCentavos = somaCentavos(horas, quadra.preco_hora_centavos);
 
-  // Sweep expired-but-unswept holds for this slot so a lapsed hold doesn't
-  // falsely block a new booking via the partial unique index.
-  await db.from("reservas")
-    .update({ status: "expirada" })
-    .eq("status", "pendente")
-    .eq("data", input.data)
-    .eq("hora_inicio", input.hora)
-    .lt("expira_em", new Date().toISOString());
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    const codigo = gerarCodigoReserva();
+    const { data: grupoId, error } = await db.rpc("criar_reserva_grupo", {
+      p_data: input.data,
+      p_horas: horas,
+      p_nome: input.nome.trim(),
+      p_telefone: tel,
+      p_tipo_jogo: input.tipoJogo ?? null,
+      p_observacao: input.observacao ?? null,
+      p_valor_centavos: quadra.preco_hora_centavos,
+      p_expira_em: expira,
+      p_codigo: codigo,
+      p_quadra_id: quadra.id,
+    });
 
-  const { data, error } = await db
-    .from("reservas")
-    .insert({
-      data: input.data, hora_inicio: input.hora, nome: input.nome.trim(),
-      telefone: tel, tipo_jogo: input.tipoJogo ?? null,
-      status: "pendente", valor_centavos: PRECO_HORA_CENTAVOS, expira_em: expira,
-    })
-    .select("id")
-    .single();
-
-  if (error) {
-    // 23505 = unique_violation -> slot already held/confirmed
-    if ((error as any).code === "23505") return { ok: false, erro: "slot_ocupado" };
-    return { ok: false, erro: "erro_interno" };
+    if (!error) {
+      const { data: rows } = await db
+        .from("reservas").select("id").eq("grupo_id", grupoId);
+      return {
+        ok: true,
+        grupoId,
+        codigo,
+        reservaIds: (rows ?? []).map((r) => r.id),
+        valorCentavos,
+      };
+    }
+    // 23505 = unique_violation: slot já ocupado OU colisão rara de código -> tenta de novo
+    if ((error as any).code !== "23505") return { ok: false, erro: "erro_interno" };
+    if (String((error as any).message).includes("reservas_slot_ativo")) {
+      return { ok: false, erro: "slot_ocupado" };
+    }
+    // colisão de código: tenta outro
   }
-  return { ok: true, id: data.id };
+  return { ok: false, erro: "erro_interno" };
+}
+
+/** Atalho para reserva de 1 hora — mesmo caminho, grupo de tamanho 1. */
+export async function criarReservaPendente(
+  input: { data: string; hora: number; nome: string; telefone: string; tipoJogo?: string },
+  db = supabaseAdmin(),
+) {
+  return criarReservaGrupo({ ...input, horas: [input.hora] }, db);
 }
 
 export async function confirmarReservaPorPagamento(
-  ref: { reservaId?: string; pagamentoId?: string },
+  ref: { grupoId?: string; pagamentoId?: string },
   db = supabaseAdmin(),
 ): Promise<void> {
-  const query = db.from("reservas").select("id, status, telefone, nome, valor_centavos, data");
-  const { data: r } = ref.reservaId
-    ? await query.eq("id", ref.reservaId).maybeSingle()
-    : await query.eq("pagamento_id", ref.pagamentoId).maybeSingle();
-  if (!r) return;
+  const query = db.from("reservas")
+    .select("id, status, telefone, nome, valor_centavos, data");
+  const { data: rows } = ref.grupoId
+    ? await query.eq("grupo_id", ref.grupoId)
+    : await query.eq("pagamento_id", ref.pagamentoId);
+  if (!rows || rows.length === 0) return;
 
-  // Atomic, idempotent transition: only the call that flips pendente->confirmada
-  // proceeds to count the reservation, so duplicate webhooks can't double-count.
+  const pendentes = rows.filter((r) => r.status === "pendente").map((r) => r.id);
+  if (pendentes.length === 0) return;
+
+  // Atomic, idempotent transition: só quem efetivamente vira pendente->confirmada
+  // conta pro cliente, então webhooks duplicados nunca contam duas vezes.
   const { data: updated } = await db
     .from("reservas")
     .update({ status: "confirmada" })
-    .eq("id", r.id)
+    .in("id", pendentes)
     .eq("status", "pendente")
-    .select("id")
-    .maybeSingle();
-  if (!updated) return; // someone else already confirmed → do NOT double-count
-  await registrarReservaConfirmada(r.telefone, r.nome, r.valor_centavos, r.data, db);
+    .select("valor_centavos, telefone, nome, data");
+  if (!updated || updated.length === 0) return;
+
+  const total = updated.reduce((s, r) => s + r.valor_centavos, 0);
+  const { telefone, nome, data } = updated[0];
+  await registrarReservaConfirmada(telefone, nome, total, data, db);
+}
+
+/** Reserva criada pelo admin (presencial) — confirmada direto, sem Pix. */
+export async function criarReservaManual(
+  input: CriarGrupoInput,
+  db = supabaseAdmin(),
+): Promise<ReservaGrupoOk | { ok: false; erro: string }> {
+  const criada = await criarReservaGrupo(input, db);
+  if (!criada.ok) return criada;
+
+  const { data: updated } = await db
+    .from("reservas")
+    .update({ status: "confirmada" })
+    .eq("grupo_id", criada.grupoId)
+    .select("valor_centavos, telefone, nome, data");
+  if (updated && updated.length > 0) {
+    const total = updated.reduce((s, r) => s + r.valor_centavos, 0);
+    const { telefone, nome, data } = updated[0];
+    await registrarReservaConfirmada(telefone, nome, total, data, db);
+  }
+  return criada;
+}
+
+export async function cancelarReserva(
+  id: string,
+  canceladoPor: string | null,
+  db = supabaseAdmin(),
+): Promise<{ ok: true } | { ok: false; erro: string }> {
+  const { error } = await db
+    .from("reservas")
+    .update({ status: "cancelada", cancelada_em: new Date().toISOString(), cancelada_por: canceladoPor })
+    .eq("id", id);
+  if (error) return { ok: false, erro: error.message };
+  return { ok: true };
 }
