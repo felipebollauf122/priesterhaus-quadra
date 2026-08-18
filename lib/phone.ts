@@ -1,5 +1,9 @@
 export function normalizePhone(raw: string): string | null {
-  const digits = (raw ?? "").replace(/\D/g, "");
+  let digits = (raw ?? "").replace(/\D/g, "");
+  // Aceita e remove o "55" do Brasil (comum em números copiados do WhatsApp).
+  if (digits.length === 12 || digits.length === 13) {
+    if (digits.startsWith("55")) digits = digits.slice(2);
+  }
   if (digits.length === 10 || digits.length === 11) return digits;
   return null;
 }

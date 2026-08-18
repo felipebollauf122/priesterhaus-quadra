@@ -67,13 +67,14 @@ export default function SeusDados({
       });
       const j = await res.json();
       if (!res.ok) {
-        setErro(
-          j.error === "slot_ocupado"
-            ? "Esse horário acabou de ser reservado. Escolha outro."
-            : j.error === "horarios_nao_contiguos"
-            ? "Escolha apenas horários seguidos, sem intervalos."
-            : "Confira os dados e tente de novo."
-        );
+        const mensagens: Record<string, string> = {
+          slot_ocupado: "Esse horário acabou de ser reservado. Escolha outro.",
+          horarios_nao_contiguos: "Escolha apenas horários seguidos, sem intervalos.",
+          telefone_invalido: "Confira o número de WhatsApp — precisa ter DDD (10 ou 11 dígitos).",
+          nome_obrigatorio: "Informe seu nome.",
+          duracao_invalida: "Quantidade de horários inválida.",
+        };
+        setErro(mensagens[j.error] ?? "Confira os dados e tente de novo.");
         return;
       }
       setGrupoId(j.grupoId);
