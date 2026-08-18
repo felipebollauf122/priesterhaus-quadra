@@ -16,6 +16,7 @@ export default function Contato() {
           alt=""
           width={96}
           height={89}
+          priority
           className="mx-auto h-auto"
         />
         <p className="font-display mt-3 text-2xl font-bold uppercase tracking-wide text-cream">

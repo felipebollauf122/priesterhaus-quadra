@@ -36,48 +36,65 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="mx-auto max-w-md px-4 pb-28">
-      {/* Brand hero */}
-      <header className="pt-8 text-center">
+    <main className="pb-28">
+      {/* Compact brand bar */}
+      <div className="flex items-center justify-center gap-2 pt-5 pb-3">
         <Image
           src="/priesterhaus-logo.png"
-          alt="Quadra Priesterhaus"
-          width={150}
-          height={139}
+          alt=""
+          width={28}
+          height={26}
           priority
-          className="mx-auto h-auto"
+          className="h-auto"
         />
-        <p className="mt-2 text-[0.65rem] uppercase tracking-[0.45em] text-cream-dim">Quadra</p>
-        <h1 className="font-display text-3xl font-bold uppercase tracking-wide text-cream">
-          Priesterhaus
-        </h1>
+        <span className="font-display text-sm font-bold uppercase tracking-[0.3em] text-cream-dim">
+          Quadra Priesterhaus
+        </span>
+      </div>
+
+      {/* Hero: real venue photo, dark warm overlay, headline + CTA on top */}
+      <header className="relative">
+        <div className="relative h-[440px] w-full overflow-hidden sm:h-[500px]">
+          <Image
+            src="/bg-lanchonete.webp"
+            alt="Ambiente da Priesterhaus"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-top"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-brasa/20 via-brasa/55 to-brasa" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" />
+
+          <div className="absolute inset-x-0 bottom-0 px-5 pb-7 text-center">
+            <h1 className="font-display text-[2.1rem] font-bold uppercase leading-[1.05] tracking-wide text-cream drop-shadow-[0_2px_10px_rgba(0,0,0,.6)]">
+              Reserve sua
+              <br />quadra
+            </h1>
+            <p className="mt-2 text-sm text-cream-dim">Seu jogo começa aqui.</p>
+
+            <p className="mt-4 font-display text-4xl font-bold text-amber nums drop-shadow-[0_2px_10px_rgba(0,0,0,.6)]">
+              {formatBRL(preco)} <span className="text-xl font-semibold text-cream-dim">/ hora</span>
+            </p>
+
+            <div className="mt-3 flex items-center justify-center gap-6 text-sm text-cream-dim">
+              <span className="flex items-center gap-1.5"><IconFutebol /> Futebol</span>
+              <span className="flex items-center gap-1.5"><IconVolei /> Vôlei</span>
+            </div>
+
+            <Link
+              href="/reservar"
+              className="btn-gold mt-5 flex items-center justify-center gap-2 rounded-xl px-4 py-4 font-display text-lg font-bold uppercase tracking-widest"
+            >
+              <CalendarDays size={20} aria-hidden /> Reservar agora
+            </Link>
+          </div>
+        </div>
       </header>
 
-      <section className="mt-8 text-center">
-        <h2 className="font-display text-[1.65rem] font-bold uppercase leading-snug tracking-wide text-cream">
-          Reserve sua quadra
-          <br />e viva o jogo!
-        </h2>
-        <p className="mt-4 text-sm text-cream-dim">Aluguel da quadra por apenas</p>
-        <p className="mt-1 font-display text-4xl font-bold text-amber nums">
-          {formatBRL(preco)} <span className="text-xl font-semibold text-cream-dim">/ hora</span>
-        </p>
-
-        <div className="mt-4 flex items-center justify-center gap-6 text-sm text-cream-dim">
-          <span className="flex items-center gap-1.5"><IconFutebol /> Futebol</span>
-          <span className="flex items-center gap-1.5"><IconVolei /> Vôlei</span>
-        </div>
-
-        <Link
-          href="/reservar"
-          className="btn-gold mt-7 flex items-center justify-center gap-2 rounded-xl px-4 py-4 font-display text-lg font-bold uppercase tracking-widest"
-        >
-          <CalendarDays size={20} aria-hidden /> Reservar agora
-        </Link>
-      </section>
-
+      <div className="mx-auto max-w-md px-4">
       {/* Opening hours */}
-      <section className="card mt-8 p-5">
+      <section className="card mt-6 p-5">
         <h3 className="text-[0.7rem] font-bold uppercase tracking-[0.25em] text-amber">
           Horários de funcionamento
         </h3>
@@ -106,6 +123,7 @@ export default function Home() {
       <p className="mt-6 text-center text-[0.7rem] text-cream-dim">
         Quadra coberta · pague por Pix · Jaraguá do Sul, SC
       </p>
+      </div>
 
       <BottomNav />
     </main>

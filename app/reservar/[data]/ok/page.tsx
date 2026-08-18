@@ -46,6 +46,7 @@ export default function Ok({ params }: { params: Promise<{ data: string }> }) {
         alt=""
         width={110}
         height={102}
+        priority
         className="mx-auto h-auto"
       />
 

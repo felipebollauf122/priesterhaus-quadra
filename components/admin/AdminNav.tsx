@@ -21,7 +21,7 @@ export function AdminNav() {
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="hidden px-5 pt-7 pb-4 text-center md:block">
-        <Image src="/priesterhaus-logo.png" alt="" width={72} height={67} className="mx-auto h-auto" />
+        <Image src="/priesterhaus-logo.png" alt="" width={72} height={67} priority className="mx-auto h-auto" />
         <p className="mt-1 text-[0.55rem] uppercase tracking-[0.4em] text-cream-dim">Quadra</p>
         <p className="font-display text-base font-bold uppercase tracking-wide text-cream">
           Priesterhaus

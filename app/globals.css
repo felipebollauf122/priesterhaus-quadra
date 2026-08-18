@@ -39,32 +39,16 @@ body {
   min-height: 100dvh;
   background-color: var(--brasa);
   background-image:
-    /* hop vine, top right */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' viewBox='0 0 300 300' fill='none' stroke='%23D8A94E' stroke-width='1.1' opacity='0.055'%3E%3Cpath d='M290 290 C240 220 250 160 190 120 C140 88 120 60 40 20'/%3E%3Cpath d='M190 120 c-24 -6 -46 8 -50 28 c24 4 44 -8 50 -28z'/%3E%3Cpath d='M140 84 c-4 -24 12 -44 32 -46 c2 24 -12 42 -32 46z'/%3E%3Cellipse cx='100' cy='56' rx='11' ry='15'/%3E%3Cellipse cx='224' cy='150' rx='12' ry='16'/%3E%3Cellipse cx='70' cy='38' rx='8' ry='11'/%3E%3C/svg%3E"),
-    /* hop vine, left */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' stroke='%23D8A94E' stroke-width='1.1' opacity='0.045'%3E%3Cpath d='M10 10 C60 80 50 140 110 180 C160 212 180 240 250 270'/%3E%3Cpath d='M110 180 c24 6 46 -8 50 -28 c-24 -4 -44 8 -50 28z'/%3E%3Cellipse cx='160' cy='214' rx='11' ry='15'/%3E%3Cellipse cx='80' cy='120' rx='9' ry='12'/%3E%3C/svg%3E"),
-    /* warm glow, top */
-    radial-gradient(140% 55% at 50% -10%, rgba(216,169,78,.10), transparent 60%),
-    /* soft knots / stains in the wood */
-    radial-gradient(40% 18% at 18% 30%, rgba(0,0,0,.30), transparent 70%),
-    radial-gradient(35% 15% at 82% 55%, rgba(0,0,0,.26), transparent 70%),
-    /* fine vertical grain */
-    repeating-linear-gradient(90deg,
-      rgba(255,255,255,.012) 0 1px,
-      rgba(0,0,0,.05) 1px 2px,
-      transparent 2px 6px),
-    /* plank seams */
-    repeating-linear-gradient(90deg,
-      transparent 0 54px,
-      rgba(0,0,0,.42) 54px 56px,
-      rgba(216,169,78,.04) 56px 57px,
-      transparent 57px 112px),
-    /* night vignette */
-    radial-gradient(120% 120% at 50% 40%, transparent 55%, rgba(0,0,0,.5) 100%);
+    /* warm glow from the Edison bulbs, top */
+    radial-gradient(140% 50% at 50% -8%, rgba(216,169,78,.13), transparent 60%),
+    /* night vignette for text contrast */
+    radial-gradient(120% 120% at 50% 38%, transparent 45%, rgba(0,0,0,.62) 100%),
+    /* real dark-oak texture: grain, hop vines, ghost mark baked in */
+    url("/bg-textura.webp");
   background-attachment: fixed;
-  background-position: top right, left 32%, center, center, center, center, center, center;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
-  background-size: 300px 300px, 260px 260px, cover, cover, cover, auto, auto, cover;
+  background-position: center, center, top center;
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-size: cover, cover, cover;
 }
 
 /* ── Type roles ──────────────────────────────────────────────────── */
