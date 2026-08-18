@@ -74,7 +74,7 @@ export default function EscolhaHorario({
         </div>
       ) : (
         <ul className="space-y-3">
-          {slots.map((s) => {
+          {slots.map((s, i) => {
             const selecionado = selecionados.includes(s.hora);
             const fim = String(s.hora + 1).padStart(2, "0");
             const rotulo = selecionado
@@ -83,7 +83,7 @@ export default function EscolhaHorario({
               ? "Disponível"
               : "Indisponível";
             return (
-              <li key={s.hora}>
+              <li key={s.hora} className="reveal-sm" style={{ ["--d" as string]: `${i * 0.06}s` }}>
                 <button
                   disabled={!s.livre && !selecionado}
                   onClick={() => toggle(s.hora)}
@@ -93,7 +93,7 @@ export default function EscolhaHorario({
                     selecionado
                       ? "card ring-1 ring-amber"
                       : s.livre
-                      ? "card cursor-pointer"
+                      ? "card card-tap cursor-pointer"
                       : "enamel--taken cursor-not-allowed"
                   }`}
                 >
@@ -105,7 +105,7 @@ export default function EscolhaHorario({
                       {formatBRL(preco)}
                     </span>
                   </span>
-                  <span className={`pill ${selecionado ? "pill--gold" : s.livre ? "pill--ok" : "pill--no"}`}>
+                  <span className={`pill ${selecionado ? "pill--gold" : s.livre ? "pill--ok dot-live" : "pill--no"}`}>
                     {rotulo}
                   </span>
                 </button>
@@ -117,7 +117,7 @@ export default function EscolhaHorario({
 
       {selecionados.length > 0 && (
         <>
-          <div className="card mt-5 flex items-center justify-between p-4">
+          <div className="card reveal-sm mt-5 flex items-center justify-between p-4">
             <span>
               <span className="block text-xs text-cream-dim">
                 {selecionados.length === 1 ? "Horário selecionado" : `${selecionados.length} horários selecionados`}

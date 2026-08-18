@@ -142,6 +142,88 @@ input::placeholder, textarea::placeholder { color: rgba(179,164,136,.55); }
 /* thin gold divider used inside cards */
 .divider-gold { border-top: 1px solid rgba(216,169,78,.18); }
 
+/* ── Motion system ───────────────────────────────────────────────── */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes rise-sm {
+  from { opacity: 0; transform: translateY(9px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop {
+  0%   { opacity: 0; transform: scale(.7); }
+  70%  { transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+/* moving highlight that sweeps across gold surfaces */
+@keyframes sheen {
+  0%   { transform: translateX(-120%) skewX(-18deg); }
+  60%  { transform: translateX(220%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+/* soft breathing glow on the "available" dots / status */
+@keyframes glow-dot {
+  0%,100% { box-shadow: 0 0 0 0 rgba(157,187,126,.5); }
+  50%     { box-shadow: 0 0 0 4px rgba(157,187,126,0); }
+}
+/* growing bar for the revenue chart */
+@keyframes grow-bar {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+/* twinkle for the confirmation sparkles */
+@keyframes twinkle {
+  0%,100% { opacity: 0; transform: scale(.4) rotate(0deg); }
+  50%     { opacity: 1; transform: scale(1) rotate(25deg); }
+}
+/* the beer mug tips up in celebration */
+@keyframes cheers {
+  0%   { opacity: 0; transform: translateY(14px) rotate(-9deg); }
+  55%  { transform: translateY(0) rotate(6deg); }
+  75%  { transform: rotate(-3deg); }
+  100% { opacity: 1; transform: rotate(0deg); }
+}
+@keyframes float-soft {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(-7px); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+
+/* entrance helpers — add .reveal and an optional inline --d delay */
+.reveal    { animation: rise .55s cubic-bezier(.22,.61,.36,1) both; animation-delay: var(--d, 0s); }
+.reveal-sm { animation: rise-sm .45s cubic-bezier(.22,.61,.36,1) both; animation-delay: var(--d, 0s); }
+.reveal-pop{ animation: pop .5s cubic-bezier(.22,.61,.36,1) both; animation-delay: var(--d, 0s); }
+.reveal-fade { animation: fade .6s ease both; animation-delay: var(--d, 0s); }
+
+/* gold CTA gets a slow one-shot sheen sweep */
+.brass, .btn-gold { position: relative; overflow: hidden; }
+.brass::after, .btn-gold::after {
+  content: "";
+  position: absolute; inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+  animation: sheen 3.6s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+.dot-live { animation: glow-dot 2s ease-in-out infinite; }
+.bar-grow { transform-origin: bottom; animation: grow-bar .7s cubic-bezier(.22,.61,.36,1) both; animation-delay: var(--d, 0s); }
+.cheers   { animation: cheers .9s cubic-bezier(.22,.61,.36,1) both; }
+.twinkle  { animation: twinkle 1.8s ease-in-out infinite; animation-delay: var(--d, 0s); }
+.float-soft { animation: float-soft 4s ease-in-out infinite; }
+.spin-slow  { animation: spin-slow 26s linear infinite; }
+
+/* smooth, tactile hover on interactive cards */
+.card-tap { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.card-tap:hover { transform: translateY(-2px); border-color: rgba(216,169,78,.5); box-shadow: 0 12px 28px rgba(0,0,0,.5); }
+
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
+  .brass::after, .btn-gold::after { display: none; }
 }

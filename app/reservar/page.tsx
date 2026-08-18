@@ -25,23 +25,29 @@ export default function EscolhaData() {
         voltarHref="/"
       />
 
-      <DayPicker value={dia} onChange={setDia} />
+      <div className="reveal">
+        <DayPicker value={dia} onChange={setDia} />
+      </div>
 
-      {/* legend */}
-      <div className="mt-4 flex items-center gap-5 px-1 text-xs text-cream-dim">
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-amber" /> Selecionado
+      <p className="reveal-sm mt-5 px-1 font-semibold text-cream" style={{ ["--d" as string]: ".1s" }}>{rotuloDia(dia)}</p>
+
+      {/* legend — 3 estados, como na arte */}
+      <div className="reveal-sm mt-3 flex items-center gap-5 px-1 text-sm text-cream-dim" style={{ ["--d" as string]: ".16s" }}>
+        <span className="flex items-center gap-2">
+          <span aria-hidden className="dot-live h-2.5 w-2.5 rounded-full bg-musgo" /> Disponível
         </span>
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden className="h-2.5 w-2.5 rounded-full border border-amber/60" /> Hoje
+        <span className="flex items-center gap-2">
+          <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-croceta" /> Indisponível
+        </span>
+        <span className="flex items-center gap-2">
+          <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-amber" /> Selecionado
         </span>
       </div>
 
-      <p className="mt-5 px-1 font-semibold text-cream">{rotuloDia(dia)}</p>
-
       <button
         onClick={() => router.push(`/reservar/${dia}`)}
-        className="btn-gold mt-4 w-full rounded-xl px-4 py-4 font-display text-lg font-bold uppercase tracking-widest"
+        className="btn-gold reveal-sm mt-5 w-full rounded-xl px-4 py-4 font-display text-lg font-bold uppercase tracking-widest"
+        style={{ ["--d" as string]: ".22s" }}
       >
         Ver horários
       </button>

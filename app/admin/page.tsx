@@ -22,9 +22,9 @@ type Dashboard = {
   serieMes: { dia: number; centavos: number }[];
 };
 
-function Stat({ rotulo, valor, sub }: { rotulo: string; valor: string; sub?: string }) {
+function Stat({ rotulo, valor, sub, d }: { rotulo: string; valor: string; sub?: string; d?: number }) {
   return (
-    <div className="card p-4">
+    <div className="card card-tap reveal p-4" style={{ ["--d" as string]: `${d ?? 0}s` }}>
       <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-cream-dim">{rotulo}</p>
       <p className="font-display mt-1 text-2xl font-bold text-amber nums">{valor}</p>
       {sub && <p className="mt-0.5 text-xs text-cream-dim">{sub}</p>}
@@ -69,6 +69,7 @@ export default function AdminDashboard() {
               rotulo="Faturamento hoje"
               valor={formatBRL(dash.faturadoHojeCentavos)}
               sub={`${dash.reservasHoje} ${dash.reservasHoje === 1 ? "reserva" : "reservas"}`}
+              d={0}
             />
             <Stat
               rotulo="Reservas hoje"
@@ -78,22 +79,25 @@ export default function AdminDashboard() {
                   ? `Próxima: ${String(dash.proximaReserva.horas[0]).padStart(2, "0")}:00`
                   : "Sem próxima reserva"
               }
+              d={0.08}
             />
             <Stat
               rotulo="Horas alugadas"
               valor={`${dash.horasAlugadasHoje}h`}
               sub={`de ${dash.horasDisponiveisHoje}h disponíveis`}
+              d={0.16}
             />
             <Stat
               rotulo="Taxa de ocupação"
               valor={`${Math.round(dash.taxaOcupacaoHoje * 100)}%`}
               sub="Hoje"
+              d={0.24}
             />
           </div>
 
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             {/* Upcoming reservations */}
-            <div className="card p-5">
+            <div className="card reveal p-5" style={{ ["--d" as string]: ".3s" }}>
               <h2 className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-cream-dim">
                 Próximas reservas
               </h2>
@@ -128,7 +132,7 @@ export default function AdminDashboard() {
             </div>
 
             {/* Monthly revenue chart */}
-            <div className="card p-5">
+            <div className="card reveal p-5" style={{ ["--d" as string]: ".38s" }}>
               <h2 className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-cream-dim">
                 Faturamento (mês)
               </h2>
@@ -136,14 +140,15 @@ export default function AdminDashboard() {
                 {formatBRL(dash.faturamentoMesCentavos)}
               </p>
               <div className="mt-4 flex h-28 items-end gap-[2px]" aria-hidden>
-                {dash.serieMes.map((d) => (
+                {dash.serieMes.map((d, i) => (
                   <span
                     key={d.dia}
                     title={`Dia ${d.dia}: ${formatBRL(d.centavos)}`}
-                    className="flex-1 rounded-t-sm bg-amber/85"
+                    className="bar-grow flex-1 rounded-t-sm bg-amber/85 transition-colors hover:bg-amber"
                     style={{
                       height: d.centavos > 0 ? `${Math.max((d.centavos / maxDia) * 100, 4)}%` : "2px",
                       opacity: d.centavos > 0 ? 1 : 0.25,
+                      ["--d" as string]: `${i * 0.02}s`,
                     }}
                   />
                 ))}

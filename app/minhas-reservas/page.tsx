@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { CalendarDays, Clock, Share2 } from "lucide-react";
 import { SignHeader } from "@/components/SignHeader";
 import { BottomNav } from "@/components/BottomNav";
@@ -49,6 +50,14 @@ function Cartao({ item, destaque }: { item: Item; destaque?: boolean }) {
           </div>
         )}
       </div>
+      {destaque && (
+        <Link
+          href={`/reservar/${item.data}/ok?codigo=${item.codigo ?? ""}&horas=${item.horas.join(",")}&valor=${item.valorCentavos ?? 0}`}
+          className="btn-outline divider-gold mt-4 flex items-center justify-center rounded-lg px-4 py-2.5 pt-2.5 font-display text-sm font-bold uppercase tracking-widest"
+        >
+          Ver detalhes
+        </Link>
+      )}
     </div>
   );
 }
@@ -133,7 +142,7 @@ export default function Minhas() {
       ) : (
         <ul className="space-y-3">
           {lista.map((r, idx) => (
-            <li key={r.grupoId}>
+            <li key={r.grupoId} className="reveal-sm" style={{ ["--d" as string]: `${idx * 0.07}s` }}>
               <Cartao item={r} destaque={aba === "proximas" && idx === 0} />
             </li>
           ))}
@@ -141,12 +150,12 @@ export default function Minhas() {
       )}
 
       {/* Share card */}
-      <div className="card mt-6 flex items-center justify-between gap-4 p-5">
-        <div className="text-left">
+      <div className="card reveal relative mt-6 flex items-center justify-between gap-3 overflow-hidden p-5" style={{ ["--d" as string]: ".1s" }}>
+        <div className="relative z-10 max-w-[62%] text-left">
           <p className="font-display text-lg font-bold uppercase tracking-wide text-cream">
             Bora jogar!
           </p>
-          <p className="mt-1 text-sm text-cream-dim">
+          <p className="mt-1 text-sm text-cream-dim text-pretty">
             Chame os amigos e venha fazer a resenha na quadra!
           </p>
           <button
@@ -156,7 +165,13 @@ export default function Minhas() {
             <Share2 size={15} aria-hidden /> Compartilhar
           </button>
         </div>
-        <span aria-hidden className="text-5xl">⚽</span>
+        <Image
+          src="/bola-futebol.png"
+          alt="Bola de futebol"
+          width={150}
+          height={150}
+          className="float-soft pointer-events-none absolute -right-3 top-1/2 h-32 w-32 -translate-y-1/2 object-contain drop-shadow-[0_8px_20px_rgba(0,0,0,.6)]"
+        />
       </div>
 
       <BottomNav />

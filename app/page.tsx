@@ -73,47 +73,48 @@ export default function Home() {
             width={150}
             height={140}
             priority
-            className="h-auto w-[150px] drop-shadow-[0_4px_18px_rgba(0,0,0,.6)]"
+            className="reveal-pop h-auto w-[150px] drop-shadow-[0_4px_18px_rgba(0,0,0,.6)]"
           />
-          <div className="mt-3 flex w-full max-w-[250px] items-center gap-3">
+          <div className="reveal-fade mt-3 flex w-full max-w-[250px] items-center gap-3" style={{ ["--d" as string]: ".15s" }}>
             <span className="h-px flex-1 bg-cream/45" aria-hidden />
             <span className="font-display text-xs font-semibold uppercase tracking-[0.45em] text-cream">
               Quadra
             </span>
             <span className="h-px flex-1 bg-cream/45" aria-hidden />
           </div>
-          <p className="mt-1 whitespace-nowrap font-display text-[min(6.6vw,1.75rem)] font-bold uppercase leading-none text-cream">
+          <p className="reveal-fade mt-1 whitespace-nowrap font-display text-[min(6.6vw,1.75rem)] font-bold uppercase leading-none text-cream" style={{ ["--d" as string]: ".22s" }}>
             Priesterhaus
           </p>
         </div>
 
         {/* Headline + price, left aligned like the poster */}
-        <h1 className="mt-8 font-display text-[2rem] font-bold uppercase leading-[1.12] tracking-wide text-cream drop-shadow-[0_2px_10px_rgba(0,0,0,.6)]">
+        <h1 className="reveal mt-8 font-display text-[2rem] font-bold uppercase leading-[1.12] tracking-wide text-cream drop-shadow-[0_2px_10px_rgba(0,0,0,.6)]" style={{ ["--d" as string]: ".3s" }}>
           Reserve
           <br />sua quadra
           <br />e viva o jogo!
         </h1>
 
-        <p className="mt-5 text-[0.95rem] text-cream-dim">Aluguel da quadra por apenas</p>
-        <p className="mt-1 text-4xl font-bold text-white nums drop-shadow-[0_2px_10px_rgba(0,0,0,.6)]">
+        <p className="reveal-sm mt-5 text-[0.95rem] text-cream-dim" style={{ ["--d" as string]: ".4s" }}>Aluguel da quadra por apenas</p>
+        <p className="reveal-sm mt-1 text-4xl font-bold text-amber nums drop-shadow-[0_2px_12px_rgba(0,0,0,.6)]" style={{ ["--d" as string]: ".46s" }}>
           {formatBRL(preco)}{" "}
           <span className="text-xl font-semibold text-cream-dim">/ hora</span>
         </p>
 
-        <div className="mt-4 flex items-center gap-7 text-[0.95rem] font-medium text-cream">
+        <div className="reveal-sm mt-4 flex items-center gap-7 text-[0.95rem] font-medium text-cream" style={{ ["--d" as string]: ".54s" }}>
           <span className="flex items-center gap-2"><IconFutebol /> Futebol</span>
           <span className="flex items-center gap-2"><IconVolei /> Vôlei</span>
         </div>
 
         <Link
           href="/reservar"
-          className="btn-gold mt-6 flex items-center justify-center gap-2 rounded-xl px-4 py-4 font-display text-lg font-bold uppercase tracking-widest"
+          className="btn-gold reveal mt-6 flex items-center justify-center gap-2 rounded-xl px-4 py-4 font-display text-lg font-bold uppercase tracking-widest"
+          style={{ ["--d" as string]: ".62s" }}
         >
           <CalendarDays size={20} aria-hidden /> Reservar agora
         </Link>
 
         {/* Opening hours */}
-        <section className="card mt-6 p-5">
+        <section className="card reveal mt-6 p-5" style={{ ["--d" as string]: ".7s" }}>
           <h3 className="text-[0.7rem] font-bold uppercase tracking-[0.25em] text-amber">
             Horários de funcionamento
           </h3>

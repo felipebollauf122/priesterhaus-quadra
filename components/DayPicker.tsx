@@ -100,9 +100,9 @@ export function DayPicker({
               disabled={passado}
               onClick={() => onChange(iso)}
               aria-pressed={active}
-              className={`nums grid aspect-square place-items-center rounded-full text-sm transition disabled:opacity-25 ${
+              className={`nums grid aspect-square place-items-center rounded-full text-sm transition duration-150 hover:scale-105 disabled:opacity-25 ${
                 active
-                  ? "btn-gold font-bold"
+                  ? "btn-gold reveal-pop font-bold"
                   : ehHoje
                   ? "border border-amber/50 text-amber"
                   : "text-cream hover:bg-madeira-3/40"

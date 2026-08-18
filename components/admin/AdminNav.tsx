@@ -2,7 +2,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, CalendarRange, ClipboardList, BarChart3, Settings } from "lucide-react";
+import { LayoutDashboard, CalendarRange, ClipboardList, BarChart3, Settings, LogOut } from "lucide-react";
+import { useAdminAuth } from "@/lib/admin-context";
 
 const items = [
   { href: "/admin", label: "Dashboard", Icon: LayoutDashboard },
@@ -15,9 +16,10 @@ const items = [
 /** Bottom nav on mobile; fixed left sidebar with the brand on md+. */
 export function AdminNav() {
   const path = usePathname();
+  const { sair } = useAdminAuth();
   return (
     <nav
-      className="fixed bottom-0 inset-x-0 z-40 border-t border-madeira-3 bg-brasa/95 backdrop-blur md:inset-x-auto md:left-0 md:top-0 md:bottom-0 md:w-56 md:border-t-0 md:border-r md:border-madeira-3"
+      className="fixed bottom-0 inset-x-0 z-40 border-t border-madeira-3 bg-brasa/95 backdrop-blur md:inset-x-auto md:left-0 md:top-0 md:bottom-0 md:flex md:w-56 md:flex-col md:border-t-0 md:border-r md:border-madeira-3"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="hidden px-5 pt-7 pb-4 text-center md:block">
@@ -27,7 +29,7 @@ export function AdminNav() {
           Priesterhaus
         </p>
       </div>
-      <ul className="mx-auto flex max-w-2xl md:mt-4 md:flex-col">
+      <ul className="mx-auto flex max-w-2xl md:mt-4 md:w-full md:flex-1 md:flex-col">
         {items.map(({ href, label, Icon }) => {
           const active = path === href;
           return (
@@ -35,7 +37,7 @@ export function AdminNav() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-[58px] flex-col items-center justify-center gap-1 text-[0.65rem] font-medium md:min-h-0 md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-4 md:py-2.5 md:text-sm md:mx-3 md:my-0.5 ${
+                className={`flex min-h-[58px] flex-col items-center justify-center gap-1 text-[0.65rem] font-medium transition-colors md:min-h-0 md:flex-row md:justify-start md:gap-3 md:rounded-lg md:px-4 md:py-2.5 md:text-sm md:mx-3 md:my-0.5 md:hover:bg-amber/5 ${
                   active ? "text-amber md:bg-amber/10" : "text-cream-dim"
                 }`}
               >
@@ -46,6 +48,15 @@ export function AdminNav() {
           );
         })}
       </ul>
+
+      {/* Sair — fixado no rodapé da sidebar (apenas desktop) */}
+      <button
+        onClick={sair}
+        className="mx-3 mb-5 hidden items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium text-croceta transition-colors hover:bg-croceta/10 md:flex"
+      >
+        <LogOut size={20} aria-hidden strokeWidth={1.8} />
+        <span>Sair</span>
+      </button>
     </nav>
   );
 }
