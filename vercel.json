@@ -1,5 +1,6 @@
 {
   "crons": [
-    { "path": "/api/cron/faxina", "schedule": "0 6 * * *" }
+    { "path": "/api/cron/faxina", "schedule": "0 6 * * *" },
+    { "path": "/api/cron/lembretes", "schedule": "0 9 * * *" }
   ]
 }

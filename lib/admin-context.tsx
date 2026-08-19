@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { NotificationBell } from "@/components/admin/NotificationBell";
 
 type AdminAuth = {
   token: string;
@@ -114,7 +115,8 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider value={{ token: sessao.token, nome: sessao.nome, chamar, sair: () => sb.auth.signOut() }}>
-      <div className="pb-16 md:pb-0 md:pl-56">{children}</div>
+      <NotificationBell />
+      <div className="pb-16 pt-16 md:pb-0 md:pl-56">{children}</div>
       <AdminNav />
     </Ctx.Provider>
   );

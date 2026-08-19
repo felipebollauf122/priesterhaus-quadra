@@ -97,7 +97,9 @@ export default function SeusDados({
       `grupo:${grupoId}`,
       JSON.stringify({ data, horas, codigo, valorCentavos: total }),
     );
-    router.push(`/reservar/${data}/ok?codigo=${codigo}&horas=${horas.join(",")}&valor=${total}`);
+    router.push(
+      `/reservar/${data}/ok?codigo=${codigo}&horas=${horas.join(",")}&valor=${total}&telefone=${encodeURIComponent(telefone)}`,
+    );
   }
 
   return (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Rye, Inter } from "next/font/google";
+import { PushPrompt } from "@/components/PushPrompt";
 import "./globals.css";
 
 // Display: Rye — hand-cut western woodblock capitals, the saloon-sign look
@@ -20,7 +21,10 @@ export const viewport = { themeColor: "#0A0907" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${rye.variable} ${inter.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <PushPrompt />
+      </body>
     </html>
   );
 }

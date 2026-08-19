@@ -41,8 +41,11 @@ Copie `.env.example` para `.env.local` e preencha:
 | `MERCADOPAGO_ACCESS_TOKEN` | Access Token do Mercado Pago | Mercado Pago → Suas integrações → Credenciais |
 | `MERCADOPAGO_WEBHOOK_SECRET` | (reservado, opcional) | — |
 | `NEXT_PUBLIC_SITE_URL` | URL pública do site | ex.: `https://reserva.priesterhouse.com.br` |
-| `CRON_SECRET` | Segredo do cron de limpeza | você define (o mesmo na Vercel) |
+| `CRON_SECRET` | Segredo dos crons (limpeza e lembretes) | você define (o mesmo na Vercel e no crontab da VPS) |
 | `NEXT_PUBLIC_WHATSAPP` | WhatsApp da lanchonete (formato wa.me) | ex.: `5547884453086` |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Chave pública VAPID (push notifications) | gere com `node -e "console.log(require('web-push').generateVAPIDKeys())"` |
+| `VAPID_PRIVATE_KEY` | Chave privada VAPID (secreta, só no servidor) | mesmo comando acima |
+| `VAPID_SUBJECT` | Contato do remetente das notificações | `mailto:contato@priesterhaus.com.br` |
 
 > **Nunca** commite `.env.local` — já está no `.gitignore`. A `SUPABASE_SERVICE_ROLE_KEY`
 > e o `MERCADOPAGO_ACCESS_TOKEN` são segredos e vivem apenas no servidor.
@@ -54,12 +57,14 @@ Aplique as migrations **em ordem**, uma vez, no seu projeto Supabase:
 1. Supabase → **SQL Editor** → cole o conteúdo de
    [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) → **Run**.
 2. Repita com [`supabase/migrations/0002_arquitetura.sql`](supabase/migrations/0002_arquitetura.sql).
+3. Repita com [`supabase/migrations/0003_notificacoes.sql`](supabase/migrations/0003_notificacoes.sql).
 
 A `0001` cria `reservas`, `clientes`, `bloqueios` e o índice único parcial
 `reservas_slot_ativo` — é ele que **impede reserva dupla** no nível do banco. A `0002`
 adiciona `quadras`, `horarios_funcionamento`, `configuracoes_reserva`, `perfis`,
 `logs_admin`, a função `criar_reserva_grupo` (reserva atômica de várias horas, tudo-ou-nada)
-e RLS nas tabelas — nada é destruído, tudo via `alter table`/`create if not exists`.
+e RLS nas tabelas. A `0003` adiciona `push_subscriptions`, `notificacoes_admin` e as flags
+de lembrete em `reservas` — nada é destruído, tudo via `alter table`/`create if not exists`.
 
 ### Criar o primeiro admin (Supabase Auth)
 
@@ -100,6 +105,37 @@ implementar essa interface — o resto do app não muda.
 4. Deploy. O `vercel.json` já agenda o cron de limpeza diário
    (`/api/cron/faxina`, 06:00 UTC) — a Vercel envia `Authorization: Bearer <CRON_SECRET>`,
    então o `CRON_SECRET` na Vercel deve ser o mesmo do ambiente.
+
+## Notificações (push)
+
+Duas frentes, ambas por **web push** (VAPID — sem custo, sem conta em serviço nenhum):
+
+- **Admin**: sino no painel (`/admin`, qualquer página) com feed das notificações
+  (`notificacoes_admin`) + alerta push no navegador. Dispara em: nova venda confirmada
+  (Pix ou manual), reserva cancelada, e Pix que expirou sem pagar (venda perdida). O botão
+  "Ativar alerta no navegador" no sino pede a permissão do navegador.
+- **Cliente**: pede permissão na primeira visita ao site (ou mostra um mini-tutorial de
+  "adicionar à tela de início" no iPhone, porque o Safari só entrega push pra app
+  instalado) e de novo na tela de confirmação da reserva, já ligando a inscrição ao
+  telefone. Lembra **1 dia antes** e **algumas horas antes** (`app/api/cron/lembretes`).
+
+### Cron dos lembretes de cliente
+
+O lembrete de "1 dia antes" cabe no cron diário já existente, mas o de "algumas horas
+antes" precisa rodar várias vezes ao dia — e o plano grátis da Vercel só permite cron
+1×/dia. Como o projeto já tem uma VPS na Hostinger disponível, a rota
+[`/api/cron/lembretes`](app/api/cron/lembretes/route.ts) foi feita pra ser chamada de fora
+por um `crontab` nela (idempotente: cada reserva só recebe cada lembrete uma vez, então
+rodar a cada 15–30min é seguro):
+
+```bash
+# na VPS, crontab -e (não mexe em mais nada que já roda lá):
+*/15 * * * * curl -fsS -H "Authorization: Bearer SEU_CRON_SECRET" https://SEU_DOMINIO/api/cron/lembretes >/dev/null 2>&1
+```
+
+Troque `SEU_CRON_SECRET` pelo mesmo valor de `CRON_SECRET` configurado na Vercel, e
+`SEU_DOMINIO` pelo domínio de produção. Não precisa de container nem porta — é só uma
+chamada HTTP de saída.
 
 ## Limpeza automática / retenção
 

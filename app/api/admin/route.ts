@@ -131,6 +131,40 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ...config, precoHoraCentavos: quadra.preco_hora_centavos, quadraId: quadra.id });
     }
 
+    case "notificacoes-listar": {
+      const { data, count } = await db.from("notificacoes_admin")
+        .select("*", { count: "exact" }).order("criada_em", { ascending: false }).limit(30);
+      const naoLidas = (data ?? []).filter((n) => !n.lida).length;
+      return NextResponse.json({ notificacoes: data ?? [], total: count ?? 0, naoLidas });
+    }
+
+    case "notificacoes-marcar-lida": {
+      const q = db.from("notificacoes_admin").update({ lida: true });
+      const { error } = b.todas ? await q.eq("lida", false) : await q.eq("id", b.id);
+      return NextResponse.json({ ok: !error });
+    }
+
+    case "push-subscribe": {
+      const { endpoint, keys, plataforma } = b;
+      if (!endpoint || !keys?.p256dh || !keys?.auth) {
+        return NextResponse.json({ ok: false, error: "inscrição inválida" }, { status: 400 });
+      }
+      const { error } = await db.from("push_subscriptions").upsert(
+        {
+          endpoint, p256dh: keys.p256dh, auth: keys.auth,
+          admin_id: admin.id, plataforma: plataforma ?? null,
+          atualizada_em: new Date().toISOString(),
+        },
+        { onConflict: "endpoint" },
+      );
+      return NextResponse.json({ ok: !error });
+    }
+
+    case "push-unsubscribe": {
+      await db.from("push_subscriptions").delete().eq("endpoint", b.endpoint).eq("admin_id", admin.id);
+      return NextResponse.json({ ok: true });
+    }
+
     case "configuracoes-set": {
       if (b.precoHoraCentavos !== undefined) {
         await db.from("quadras").update({ preco_hora_centavos: b.precoHoraCentavos, atualizada_em: new Date().toISOString() })

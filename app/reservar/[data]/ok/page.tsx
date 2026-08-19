@@ -1,11 +1,12 @@
 "use client";
-import { use } from "react";
+import { use, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { CalendarDays, CalendarPlus, Clock, Home, MessageCircle, Tag } from "lucide-react";
+import { Bell, CalendarDays, CalendarPlus, Check, Clock, Home, MessageCircle, Share, SquarePlus, Tag } from "lucide-react";
 import { formatFaixaHoras } from "@/lib/horas";
 import { formatBRL } from "@/lib/money";
+import { pushSuportado, isIOS, isStandalone, inscreverPush } from "@/lib/push-client";
 
 const WHATS = process.env.NEXT_PUBLIC_WHATSAPP ?? "5547884453086"; // Priesterhaus
 
@@ -16,11 +17,101 @@ function rotuloData(d: string) {
   return `${num} (${dow.charAt(0).toUpperCase()}${dow.slice(1)})`;
 }
 
+/** Liga (ou reaproveita) a inscrição de push do navegador ao telefone desta reserva. */
+function LembreteCard({ telefone }: { telefone: string }) {
+  const [estado, setEstado] = useState<"oculto" | "pedir" | "instalar-ios" | "ativado">("oculto");
+  const [ativando, setAtivando] = useState(false);
+
+  useEffect(() => {
+    if (!telefone) return;
+    if (isIOS() && !isStandalone()) {
+      setEstado("instalar-ios");
+      return;
+    }
+    if (!pushSuportado()) return;
+    if (Notification.permission === "granted") {
+      // Já tinha permissão de outra visita — só religa a inscrição a este telefone, sem pedir de novo.
+      inscreverPush((body) =>
+        fetch("/api/push/subscribe", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ...body, telefone }),
+        }).then(() => {}),
+      );
+      return;
+    }
+    if (Notification.permission === "default") setEstado("pedir");
+  }, [telefone]);
+
+  async function ativar() {
+    setAtivando(true);
+    const resultado = await inscreverPush((body) =>
+      fetch("/api/push/subscribe", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...body, telefone }),
+      }).then(() => {}),
+    );
+    setAtivando(false);
+    setEstado(resultado === "ativado" ? "ativado" : "oculto");
+  }
+
+  if (estado === "oculto") return null;
+
+  return (
+    <div className="card mt-4 p-4 text-left">
+      {estado === "instalar-ios" && (
+        <>
+          <p className="font-display flex items-center gap-2 text-sm tracking-wide text-amber-light">
+            <Bell size={16} aria-hidden /> Não perca o horário
+          </p>
+          <p className="mt-1.5 text-sm text-cream">
+            Adicione o app à tela de início pra receber o lembrete um dia antes e algumas horas antes.
+          </p>
+          <div className="mt-3 space-y-2 text-xs text-cream-dim">
+            <p className="flex items-center gap-2">
+              <Share size={15} className="shrink-0 text-amber" aria-hidden /> Toque em{" "}
+              <span className="text-cream">Compartilhar</span> na barra do Safari
+            </p>
+            <p className="flex items-center gap-2">
+              <SquarePlus size={15} className="shrink-0 text-amber" aria-hidden /> Escolha{" "}
+              <span className="text-cream">&quot;Adicionar à Tela de Início&quot;</span>
+            </p>
+          </div>
+        </>
+      )}
+      {estado === "pedir" && (
+        <>
+          <p className="font-display flex items-center gap-2 text-sm tracking-wide text-amber-light">
+            <Bell size={16} aria-hidden /> Não perca o horário
+          </p>
+          <p className="mt-1.5 text-sm text-cream">
+            Ative o lembrete: avisamos um dia antes e algumas horas antes da sua reserva.
+          </p>
+          <button
+            onClick={ativar}
+            disabled={ativando}
+            className="btn-gold mt-3 w-full rounded-lg px-4 py-2.5 text-sm font-bold uppercase tracking-wider disabled:opacity-60"
+          >
+            {ativando ? "Ativando…" : "Ativar lembrete"}
+          </button>
+        </>
+      )}
+      {estado === "ativado" && (
+        <p className="flex items-center gap-2 text-sm text-musgo">
+          <Check size={16} aria-hidden /> Lembrete ativado — te avisamos antes da hora.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function Ok({ params }: { params: Promise<{ data: string }> }) {
   const { data } = use(params);
   const searchParams = useSearchParams();
   const codigo = searchParams.get("codigo") ?? "";
   const valor = Number(searchParams.get("valor") ?? 0);
+  const telefone = searchParams.get("telefone") ?? "";
   const horas = (searchParams.get("horas") ?? "")
     .split(",").filter(Boolean).map(Number).sort((a, b) => a - b);
   const faixa = horas.length > 0 ? formatFaixaHoras(horas) : "";
@@ -97,6 +188,8 @@ export default function Ok({ params }: { params: Promise<{ data: string }> }) {
           </div>
         )}
       </div>
+
+      {telefone && <LembreteCard telefone={telefone} />}
 
       <a
         href={`https://wa.me/${WHATS}?text=${msg}`}

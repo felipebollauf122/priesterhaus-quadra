@@ -6,6 +6,7 @@ import { getQuadraAtiva } from "@/lib/quadras";
 import { getHorariosFuncionamento } from "@/lib/horarios";
 import { getConfiguracaoReserva } from "@/lib/configuracoes";
 import { somaCentavos, saoContiguas, gerarCodigoReserva } from "@/lib/horas";
+import { notificarNovaVenda, notificarReservaCancelada } from "@/lib/notifications";
 
 export const HOLD_MINUTES = 10;
 
@@ -116,6 +117,13 @@ export async function confirmarReservaPorPagamento(
   const total = updated.reduce((s, r) => s + r.valor_centavos, 0);
   const { telefone, nome, data } = updated[0];
   await registrarReservaConfirmada(telefone, nome, total, data, db);
+
+  const { data: linhas } = await db.from("reservas").select("hora_inicio").in("id", pendentes);
+  await notificarNovaVenda({
+    nome, telefone, data,
+    horas: (linhas ?? []).map((l) => l.hora_inicio),
+    valorCentavos: total,
+  }, db);
 }
 
 /** Reserva criada pelo admin (presencial) — confirmada direto, sem Pix. */
@@ -135,6 +143,11 @@ export async function criarReservaManual(
     const total = updated.reduce((s, r) => s + r.valor_centavos, 0);
     const { telefone, nome, data } = updated[0];
     await registrarReservaConfirmada(telefone, nome, total, data, db);
+    await notificarNovaVenda({
+      nome, telefone, data,
+      horas: input.horas,
+      valorCentavos: total,
+    }, db);
   }
   return criada;
 }
@@ -144,10 +157,32 @@ export async function cancelarReserva(
   canceladoPor: string | null,
   db = supabaseAdmin(),
 ): Promise<{ ok: true } | { ok: false; erro: string }> {
-  const { error } = await db
+  const { data: cancelada, error } = await db
     .from("reservas")
     .update({ status: "cancelada", cancelada_em: new Date().toISOString(), cancelada_por: canceladoPor })
-    .eq("id", id);
+    .eq("id", id)
+    .select("grupo_id, nome, telefone, data")
+    .single();
   if (error) return { ok: false, erro: error.message };
+
+  // Reservas de múltiplas horas cancelam uma linha por vez (uma por hora) —
+  // só notifica quando a última hora do grupo terminar de ser cancelada, pra
+  // não disparar N notificações pra uma única reserva de N horas.
+  if (cancelada?.grupo_id) {
+    const { count } = await db
+      .from("reservas")
+      .select("id", { count: "exact", head: true })
+      .eq("grupo_id", cancelada.grupo_id)
+      .neq("status", "cancelada");
+    if (!count) {
+      const { data: linhas } = await db
+        .from("reservas").select("hora_inicio").eq("grupo_id", cancelada.grupo_id);
+      await notificarReservaCancelada({
+        nome: cancelada.nome, telefone: cancelada.telefone, data: cancelada.data,
+        horas: (linhas ?? []).map((l) => l.hora_inicio),
+        valorCentavos: 0,
+      }, canceladoPor !== null, db);
+    }
+  }
   return { ok: true };
 }
