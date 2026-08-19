@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { Botanical } from "@/components/Botanical";
 
 /**
  * Inner-page header: optional back arrow + engraved display title + support
@@ -9,26 +10,29 @@ export function SignHeader({
   titulo,
   subtitulo,
   voltarHref,
+  decorativo,
 }: {
   titulo: string;
   subtitulo?: string;
   voltarHref?: string;
+  decorativo?: boolean;
 }) {
   return (
-    <header className="px-4 pt-6 pb-5">
+    <header className="relative px-4 pt-6 pb-5">
+      {decorativo && <Botanical />}
       {voltarHref && (
         <Link
           href={voltarHref}
           aria-label="Voltar"
-          className="mb-4 grid h-10 w-10 place-items-center rounded-lg border border-madeira-3 text-cream"
+          className="relative mb-4 -ml-1.5 grid h-9 w-9 place-items-center text-amber-light transition active:scale-90 active:opacity-70"
         >
-          <ArrowLeft size={20} aria-hidden />
+          <ArrowLeft size={23} aria-hidden />
         </Link>
       )}
-      <h1 className="font-display text-[1.7rem] font-bold uppercase leading-tight tracking-wide text-cream">
+      <h1 className="font-display relative text-[1.75rem] leading-[1.08] text-cream">
         {titulo}
       </h1>
-      {subtitulo && <p className="mt-1.5 text-sm text-cream-dim">{subtitulo}</p>}
+      {subtitulo && <p className="relative mt-2.5 text-[0.82rem] leading-relaxed text-cream/85">{subtitulo}</p>}
     </header>
   );
 }

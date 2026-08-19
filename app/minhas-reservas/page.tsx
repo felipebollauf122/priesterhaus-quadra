@@ -21,7 +21,7 @@ function Cartao({ item, destaque }: { item: Item; destaque?: boolean }) {
   return (
     <div className="card p-4 text-left">
       {destaque && (
-        <p className="mb-3 text-[0.68rem] font-bold uppercase tracking-[0.25em] text-amber">
+        <p className="font-display mb-3 text-xs tracking-[0.2em] text-amber">
           Próxima reserva
         </p>
       )}
@@ -89,28 +89,34 @@ export default function Minhas() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 pb-28">
+    <main className="page-enter mx-auto max-w-md px-4 pb-28">
       <SignHeader titulo="Minhas reservas" voltarHref="/" />
 
       {/* Tabs */}
-      <div className="mb-5 grid grid-cols-2 gap-2 rounded-xl border border-madeira-3 p-1">
+      <div className="mb-5 grid grid-cols-2 rounded-lg border border-amber/25 bg-madeira-2/50 p-1">
         <button
           onClick={() => setAba("proximas")}
           aria-pressed={aba === "proximas"}
-          className={`rounded-lg py-2 text-sm font-semibold ${
-            aba === "proximas" ? "btn-gold" : "text-cream-dim"
+          className={`relative rounded-md py-2 text-sm font-medium transition-colors ${
+            aba === "proximas" ? "text-amber-light" : "text-cream-dim"
           }`}
         >
           Próximas
+          {aba === "proximas" && (
+            <span aria-hidden className="absolute inset-x-3 -bottom-0.5 h-px bg-amber" />
+          )}
         </button>
         <button
           onClick={() => setAba("historico")}
           aria-pressed={aba === "historico"}
-          className={`rounded-lg py-2 text-sm font-semibold ${
-            aba === "historico" ? "btn-gold" : "text-cream-dim"
+          className={`relative rounded-md py-2 text-sm font-medium transition-colors ${
+            aba === "historico" ? "text-amber-light" : "text-cream-dim"
           }`}
         >
           Histórico
+          {aba === "historico" && (
+            <span aria-hidden className="absolute inset-x-3 -bottom-0.5 h-px bg-amber" />
+          )}
         </button>
       </div>
 
@@ -141,11 +147,20 @@ export default function Minhas() {
       )}
 
       {/* Share card */}
-      <div className="card mt-6 flex items-center justify-between gap-4 p-5">
-        <div className="text-left">
-          <p className="font-display text-lg font-bold uppercase tracking-wide text-cream">
-            Bora jogar!
-          </p>
+      <div
+        className="card relative mt-6 min-h-37.5 overflow-hidden bg-cover p-5"
+        style={{ backgroundImage: "url('/bg-priesterhaus.png')", backgroundPosition: "62% 55%" }}
+      >
+        <div className="absolute inset-0 bg-linear-to-r from-madeira/96 via-madeira/72 to-madeira/15" />
+        <span
+          aria-hidden
+          className="absolute -bottom-3 -right-1 text-8xl opacity-90 drop-shadow-[0_10px_25px_rgba(0,0,0,.4)]"
+          style={{ filter: "grayscale(1) sepia(.35) contrast(1.1)", transform: "rotate(-13deg)" }}
+        >
+          ⚽
+        </span>
+        <div className="relative max-w-47.5 text-left">
+          <p className="font-display text-lg text-cream">Bora jogar!</p>
           <p className="mt-1 text-sm text-cream-dim">
             Chame os amigos e venha fazer a resenha na quadra!
           </p>
@@ -156,7 +171,6 @@ export default function Minhas() {
             <Share2 size={15} aria-hidden /> Compartilhar
           </button>
         </div>
-        <span aria-hidden className="text-5xl">⚽</span>
       </div>
 
       <BottomNav />

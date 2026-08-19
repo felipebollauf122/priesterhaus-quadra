@@ -24,9 +24,11 @@ type Dashboard = {
 
 function Stat({ rotulo, valor, sub }: { rotulo: string; valor: string; sub?: string }) {
   return (
-    <div className="card p-4">
-      <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-cream-dim">{rotulo}</p>
-      <p className="font-display mt-1 text-2xl font-bold text-amber nums">{valor}</p>
+    <div className="card card-tap p-4">
+      <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-amber/80">{rotulo}</p>
+      <p className="nums mt-1.5 text-2xl text-cream" style={{ fontFamily: "Georgia, serif" }}>
+        {valor}
+      </p>
       {sub && <p className="mt-0.5 text-xs text-cream-dim">{sub}</p>}
     </div>
   );
@@ -43,11 +45,9 @@ export default function AdminDashboard() {
   const maxDia = dash ? Math.max(...dash.serieMes.map((d) => d.centavos), 1) : 1;
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
+    <main className="page-enter mx-auto max-w-4xl px-4 py-8">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-bold uppercase tracking-[0.12em] text-cream">
-          Dashboard
-        </h1>
+        <h1 className="font-display text-2xl text-cream">Dashboard</h1>
         <div className="flex items-center gap-4">
           {nome && <p className="text-sm text-cream-dim">Olá, {nome}</p>}
           <button
@@ -94,7 +94,7 @@ export default function AdminDashboard() {
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             {/* Upcoming reservations */}
             <div className="card p-5">
-              <h2 className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-cream-dim">
+              <h2 className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-amber/85">
                 Próximas reservas
               </h2>
               {dash.proximasReservas.length === 0 ? (
@@ -129,21 +129,22 @@ export default function AdminDashboard() {
 
             {/* Monthly revenue chart */}
             <div className="card p-5">
-              <h2 className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-cream-dim">
+              <h2 className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-amber/85">
                 Faturamento (mês)
               </h2>
-              <p className="font-display mt-1 text-3xl font-bold text-amber nums">
+              <p className="nums mt-1 text-3xl text-amber-light" style={{ fontFamily: "Georgia, serif" }}>
                 {formatBRL(dash.faturamentoMesCentavos)}
               </p>
-              <div className="mt-4 flex h-28 items-end gap-[2px]" aria-hidden>
-                {dash.serieMes.map((d) => (
+              <div className="mt-4 flex h-28 items-end gap-0.5" aria-hidden>
+                {dash.serieMes.map((d, i) => (
                   <span
                     key={d.dia}
                     title={`Dia ${d.dia}: ${formatBRL(d.centavos)}`}
-                    className="flex-1 rounded-t-sm bg-amber/85"
+                    className="bar-grow flex-1 rounded-t-sm bg-linear-to-b from-amber-light to-amber-deep shadow-[inset_0_1px_0_rgba(255,255,255,.16)]"
                     style={{
                       height: d.centavos > 0 ? `${Math.max((d.centavos / maxDia) * 100, 4)}%` : "2px",
                       opacity: d.centavos > 0 ? 1 : 0.25,
+                      animationDelay: `${i * 18}ms`,
                     }}
                   />
                 ))}

@@ -11,8 +11,7 @@ type ConfigResp = {
   quadraId: string;
 };
 
-const campoCls =
-  "mt-1 w-full rounded-lg border border-madeira-3 bg-brasa p-3 text-cream focus:border-amber";
+const campoCls = "mt-1 w-full p-3 text-cream nums";
 
 export default function AdminConfiguracoes() {
   const { chamar } = useAdminAuth();
@@ -103,15 +102,15 @@ export default function AdminConfiguracoes() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="font-display text-3xl tracking-wide text-cream">Configurações</h1>
+    <main className="page-enter mx-auto max-w-2xl px-4 py-8">
+      <h1 className="font-display text-3xl text-cream">Configurações</h1>
 
       {carregando ? (
         <p className="mt-8 text-center text-cream-dim">Carregando…</p>
       ) : erroCarregar ? (
         <p className="mt-8 text-center text-croceta">{erroCarregar}</p>
       ) : (
-        <div className="mt-6 enamel--free rounded-xl p-5">
+        <div className="mt-6 enamel--free p-5">
           <label className="block text-sm text-cream-dim">
             Preço por hora (R$)
             <input
@@ -149,13 +148,15 @@ export default function AdminConfiguracoes() {
             />
           </label>
 
-          <p className="mt-4 text-xs text-cream-dim">
+          <p className="nums mt-4 text-xs text-cream-dim">
             Intervalo entre horários: {intervaloMinutos} min · Antecedência máxima: {diasAntecedencia} dias
           </p>
 
           {validacao && <p className="mt-4 text-sm text-croceta">{validacao}</p>}
           {feedback && (
-            <p className={`mt-4 text-sm ${feedback.tipo === "ok" ? "text-musgo" : "text-croceta"}`}>
+            <p
+              className={`pop-in mt-4 text-sm ${feedback.tipo === "ok" ? "text-musgo" : "text-croceta"}`}
+            >
               {feedback.texto}
             </p>
           )}
@@ -163,7 +164,7 @@ export default function AdminConfiguracoes() {
           <button
             onClick={salvar}
             disabled={salvando}
-            className="brass mt-6 w-full rounded-xl px-4 py-3 text-center font-display text-lg tracking-wide disabled:opacity-60"
+            className="btn-gold mt-6 w-full rounded-xl px-4 py-3 text-center font-display text-lg tracking-wide disabled:opacity-60"
           >
             {salvando ? "Salvando…" : "Salvar"}
           </button>

@@ -41,11 +41,18 @@ export function DayPicker({
 
   const primeiroDiaSemana = new Date(Date.UTC(ano, mes, 1)).getUTCDay(); // 0=Sun
   const diasNoMes = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
+  const diasMesAnterior = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
 
-  const celulas: (number | null)[] = [
-    ...Array.from({ length: primeiroDiaSemana }, () => null),
-    ...Array.from({ length: diasNoMes }, (_, i) => i + 1),
+  type Celula = { dia: number; fora: boolean };
+  const celulas: Celula[] = [
+    ...Array.from({ length: primeiroDiaSemana }, (_, i) => ({
+      dia: diasMesAnterior - primeiroDiaSemana + i + 1,
+      fora: true,
+    })),
+    ...Array.from({ length: diasNoMes }, (_, i) => ({ dia: i + 1, fora: false })),
   ];
+  const restante = (7 - (celulas.length % 7)) % 7;
+  for (let i = 0; i < restante; i++) celulas.push({ dia: i + 1, fora: true });
 
   function passo(delta: number) {
     let m = mes + delta;
@@ -63,33 +70,39 @@ export function DayPicker({
           onClick={() => passo(-1)}
           disabled={noMesAtual}
           aria-label="Mês anterior"
-          className="grid h-9 w-9 place-items-center rounded-md text-amber disabled:opacity-30"
+          className="grid h-9 w-9 place-items-center rounded-md text-amber-light transition active:scale-90 disabled:opacity-25"
         >
-          <ChevronLeft size={20} aria-hidden />
+          <ChevronLeft size={22} aria-hidden />
         </button>
-        <h2 className="font-display text-lg font-bold uppercase tracking-[0.15em] text-cream">
+        <h2 className="text-[1.05rem] text-cream" style={{ fontFamily: "Georgia, serif" }}>
           {MESES[mes]} <span className="text-cream-dim nums">{ano}</span>
         </h2>
         <button
           onClick={() => passo(1)}
           aria-label="Próximo mês"
-          className="grid h-9 w-9 place-items-center rounded-md text-amber"
+          className="grid h-9 w-9 place-items-center rounded-md text-amber-light transition active:scale-90"
         >
-          <ChevronRight size={20} aria-hidden />
+          <ChevronRight size={22} aria-hidden />
         </button>
       </div>
 
       {/* weekday header */}
-      <div className="mb-2 grid grid-cols-7 gap-1 text-center text-[0.58rem] font-bold tracking-wider text-cream-dim">
+      <div className="mb-2.5 grid grid-cols-7 gap-1 text-center text-[0.68rem] text-cream/70">
         {DIAS_SEMANA.map((d) => (
           <span key={d}>{d}</span>
         ))}
       </div>
 
       {/* day grid */}
-      <div className="grid grid-cols-7 gap-1">
-        {celulas.map((dia, i) => {
-          if (dia === null) return <span key={`e${i}`} />;
+      <div className="grid grid-cols-7 gap-y-1.5">
+        {celulas.map(({ dia, fora }, i) => {
+          if (fora) {
+            return (
+              <span key={`o${i}`} className="nums mx-auto grid h-9.5 w-9.5 place-items-center text-sm text-cream-dim/40">
+                {dia}
+              </span>
+            );
+          }
           const iso = ymd(ano, mes, dia);
           const passado = iso < hoje;
           const active = iso === value;
@@ -100,12 +113,12 @@ export function DayPicker({
               disabled={passado}
               onClick={() => onChange(iso)}
               aria-pressed={active}
-              className={`nums grid aspect-square place-items-center rounded-full text-sm transition disabled:opacity-25 ${
+              className={`nums mx-auto grid h-9.5 w-9.5 place-items-center rounded-full text-sm transition disabled:opacity-25 ${
                 active
-                  ? "btn-gold font-bold"
+                  ? "pop-in bg-linear-to-b from-amber-light to-amber-deep font-bold text-[#171006] shadow-[0_2px_12px_rgba(212,166,70,.35)]"
                   : ehHoje
-                  ? "border border-amber/50 text-amber"
-                  : "text-cream hover:bg-madeira-3/40"
+                  ? "border border-amber/50 text-amber active:scale-90"
+                  : "text-cream active:scale-90 hover:bg-madeira-3/40"
               }`}
             >
               {dia}

@@ -54,17 +54,18 @@ export default function EscolhaHorario({
   const total = selecionados.length * preco;
 
   return (
-    <main className="mx-auto max-w-md px-4 pb-10">
+    <main className="page-enter mx-auto max-w-md px-4 pb-10">
       <SignHeader
         titulo="Escolha o horário"
         subtitulo={`Horários disponíveis para ${rotuloData(data)}`}
         voltarHref="/reservar"
+        decorativo
       />
 
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="h-18 animate-pulse rounded-xl bg-madeira" />
+            <div key={i} className="skeleton h-16.5" style={{ animationDelay: `${i * 80}ms` }} />
           ))}
         </div>
       ) : slots.length === 0 ? (
@@ -89,7 +90,7 @@ export default function EscolhaHorario({
                   onClick={() => toggle(s.hora)}
                   aria-pressed={selecionado}
                   aria-label={`${s.hora}h às ${fim}h — ${rotulo}${s.livre ? `, ${formatBRL(preco)}` : ""}`}
-                  className={`flex w-full items-center justify-between rounded-xl p-4 text-left transition active:scale-[0.99] ${
+                  className={`card-tap flex w-full items-center justify-between rounded-xl p-4 text-left ${
                     selecionado
                       ? "card ring-1 ring-amber"
                       : s.livre
@@ -98,7 +99,10 @@ export default function EscolhaHorario({
                   }`}
                 >
                   <span>
-                    <span className={`font-display block text-lg font-bold nums ${s.livre || selecionado ? "text-cream" : "text-cream-dim"}`}>
+                    <span
+                      className={`nums block text-base ${s.livre || selecionado ? "text-cream" : "text-cream-dim"}`}
+                      style={{ fontFamily: "Georgia, serif" }}
+                    >
                       {String(s.hora).padStart(2, "0")}:00 - {fim}:00
                     </span>
                     <span className={`mt-0.5 block text-sm nums ${s.livre || selecionado ? "text-amber" : "text-cream-dim"}`}>
@@ -117,18 +121,18 @@ export default function EscolhaHorario({
 
       {selecionados.length > 0 && (
         <>
-          <div className="card mt-5 flex items-center justify-between p-4">
+          <div className="card pop-in mt-5 flex items-end justify-between p-4">
             <span>
-              <span className="block text-xs text-cream-dim">
+              <span className="block text-[0.65rem] text-cream-dim">
                 {selecionados.length === 1 ? "Horário selecionado" : `${selecionados.length} horários selecionados`}
               </span>
-              <span className="font-display mt-0.5 block text-lg font-bold text-cream nums">
+              <span className="nums mt-1 block text-xl text-cream" style={{ fontFamily: "Georgia, serif" }}>
                 {formatFaixaHoras(horasOrdenadas)}
               </span>
             </span>
             <span className="text-right">
-              <span className="block text-xs text-cream-dim">Valor</span>
-              <span className="font-display mt-0.5 block text-lg font-bold text-amber nums">
+              <span className="block text-[0.65rem] text-cream-dim">Valor</span>
+              <span className="nums mt-1 block text-lg font-bold text-amber-light" style={{ fontFamily: "Georgia, serif" }}>
                 {formatBRL(total)}
               </span>
             </span>
@@ -136,7 +140,7 @@ export default function EscolhaHorario({
 
           <button
             onClick={continuar}
-            className="btn-gold mt-4 w-full rounded-xl px-4 py-4 font-display text-lg font-bold uppercase tracking-widest"
+            className="btn-gold mt-4 w-full rounded-xl px-4 py-4 font-display text-lg tracking-widest"
           >
             Continuar
           </button>

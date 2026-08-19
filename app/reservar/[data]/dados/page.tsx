@@ -49,7 +49,7 @@ export default function SeusDados({
 
   if (horas.length === 0) {
     return (
-      <main className="mx-auto max-w-md px-4 pb-10">
+      <main className="page-enter mx-auto max-w-md px-4 pb-10">
         <SignHeader titulo="Seus dados" voltarHref={`/reservar/${data}`} />
         <p className="mt-6 text-center text-cream-dim">Nenhum horário selecionado.</p>
       </main>
@@ -101,7 +101,7 @@ export default function SeusDados({
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 pb-10">
+    <main className="page-enter mx-auto max-w-md px-4 pb-10">
       <SignHeader
         titulo="Seus dados"
         subtitulo="Preencha seus dados para confirmar a reserva"
@@ -146,7 +146,7 @@ export default function SeusDados({
 
           {/* Resumo da reserva */}
           <div className="card mt-5 p-4">
-            <h3 className="text-[0.68rem] font-bold uppercase tracking-[0.25em] text-amber">
+            <h3 className="font-display text-xs tracking-[0.2em] text-amber">
               Resumo da reserva
             </h3>
             <div className="mt-3 space-y-3 text-sm">
@@ -183,7 +183,7 @@ export default function SeusDados({
           <button
             onClick={reservar}
             disabled={loading}
-            className="btn-gold mt-5 w-full rounded-xl px-4 py-4 font-display text-lg font-bold uppercase tracking-widest disabled:opacity-60"
+            className="btn-gold mt-5 w-full rounded-xl px-4 py-4 font-display text-lg tracking-widest transition-opacity disabled:opacity-60"
           >
             {loading ? "Gerando Pix…" : "Confirmar reserva"}
           </button>

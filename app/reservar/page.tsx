@@ -18,30 +18,31 @@ export default function EscolhaData() {
   const [dia, setDia] = useState(todayInSP(new Date()));
 
   return (
-    <main className="mx-auto max-w-md px-4 pb-28">
+    <main className="page-enter mx-auto max-w-md px-4 pb-28">
       <SignHeader
         titulo="Escolha a data"
         subtitulo="Selecione o dia para ver os horários disponíveis"
         voltarHref="/"
+        decorativo
       />
 
       <DayPicker value={dia} onChange={setDia} />
 
       {/* legend */}
       <div className="mt-4 flex items-center gap-5 px-1 text-xs text-cream-dim">
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-amber" /> Selecionado
+        <span className="flex items-center gap-2">
+          <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-linear-to-b from-amber-light to-amber-deep" /> Selecionado
         </span>
-        <span className="flex items-center gap-1.5">
+        <span className="flex items-center gap-2">
           <span aria-hidden className="h-2.5 w-2.5 rounded-full border border-amber/60" /> Hoje
         </span>
       </div>
 
-      <p className="mt-5 px-1 font-semibold text-cream">{rotuloDia(dia)}</p>
+      <p className="mt-5 px-1" style={{ fontFamily: "Georgia, serif" }}>{rotuloDia(dia)}</p>
 
       <button
         onClick={() => router.push(`/reservar/${dia}`)}
-        className="btn-gold mt-4 w-full rounded-xl px-4 py-4 font-display text-lg font-bold uppercase tracking-widest"
+        className="btn-gold mt-4 w-full rounded-xl px-4 py-4 font-display text-lg tracking-widest"
       >
         Ver horários
       </button>

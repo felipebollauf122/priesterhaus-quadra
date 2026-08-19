@@ -45,11 +45,11 @@ type Filtro = "hoje" | "proximas" | "todas";
 const campoCls =
   "mt-1 w-full rounded-lg border border-madeira-3 bg-brasa p-3 text-cream focus:border-amber";
 
-const STATUS_INFO: Record<StatusReserva, { label: string; className: string }> = {
-  confirmada: { label: "Confirmada", className: "text-musgo" },
-  pendente: { label: "Pendente", className: "text-amber" },
-  cancelada: { label: "Cancelada", className: "text-cream-dim line-through" },
-  expirada: { label: "Expirada", className: "text-cream-dim" },
+const STATUS_INFO: Record<StatusReserva, { label: string; pillClass: string }> = {
+  confirmada: { label: "Confirmada", pillClass: "pill--ok" },
+  pendente: { label: "Pendente", pillClass: "pill--gold" },
+  cancelada: { label: "Cancelada", pillClass: "pill--no" },
+  expirada: { label: "Expirada", pillClass: "pill--dim" },
 };
 
 const FILTROS: { key: Filtro; label: string }[] = [
@@ -253,7 +253,7 @@ export default function AdminReservas() {
   const horasPreview = Array.from({ length: qtdHoras }, (_, i) => horaInicial + i);
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8">
+    <main className="page-enter mx-auto max-w-2xl px-4 py-8">
       <h1 className="font-display text-3xl tracking-wide text-cream">Reservas</h1>
 
       {/* Filtros */}
@@ -262,8 +262,10 @@ export default function AdminReservas() {
           <button
             key={op.key}
             onClick={() => setFiltro(op.key)}
-            className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold tracking-wide ${
-              filtro === op.key ? "brass" : "border border-madeira-3 text-cream-dim"
+            className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold tracking-wide transition-colors ${
+              filtro === op.key
+                ? "btn-gold"
+                : "border border-madeira-3 text-cream-dim hover:border-amber/40 hover:text-cream"
             }`}
           >
             {op.label}
@@ -284,20 +286,19 @@ export default function AdminReservas() {
           setSucesso(null);
           setMostrarForm((v) => !v);
         }}
-        className="brass mt-4 w-full rounded-xl px-4 py-3 text-center font-display text-lg tracking-wide"
+        className="btn-gold mt-4 w-full rounded-xl px-4 py-3 text-center font-display text-lg tracking-wide"
       >
         {mostrarForm ? "Fechar formulário" : "+ Nova reserva"}
       </button>
 
       {mostrarForm && (
-        <div className="enamel--free bolt relative mt-4 rounded-xl p-5 pt-7">
-          <span className="b3" aria-hidden />
-          <span className="b4" aria-hidden />
-
+        <div className="enamel--free pop-in relative mt-4 rounded-xl p-5">
           {sucesso ? (
             <div className="text-center">
               <p className="text-cream">Reserva criada com sucesso!</p>
-              <p className="mt-2 font-display text-3xl nums text-amber">#{sucesso.codigo}</p>
+              <p className="mt-2 text-3xl nums text-amber" style={{ fontFamily: "Georgia, serif" }}>
+                #{sucesso.codigo}
+              </p>
               <button
                 onClick={() => setSucesso(null)}
                 className="mt-4 text-sm text-cream-dim underline"
@@ -398,7 +399,7 @@ export default function AdminReservas() {
               <button
                 onClick={criarReserva}
                 disabled={criando}
-                className="brass mt-6 w-full rounded-xl px-4 py-3 text-center font-display text-lg tracking-wide disabled:opacity-60"
+                className="btn-gold mt-6 w-full rounded-xl px-4 py-3 text-center font-display text-lg tracking-wide disabled:opacity-60"
               >
                 {criando ? "Criando…" : "Criar reserva"}
               </button>
@@ -422,12 +423,10 @@ export default function AdminReservas() {
               {grupos.map((g) => {
                 const info = STATUS_INFO[g.status];
                 return (
-                  <li key={g.grupoId} className="enamel--free bolt relative rounded-xl p-4 pt-6">
-                    <span className="b3" aria-hidden />
-                    <span className="b4" aria-hidden />
+                  <li key={g.grupoId} className="enamel--free relative rounded-xl p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="font-display text-xl nums text-cream">
+                        <p className="nums text-xl text-cream" style={{ fontFamily: "Georgia, serif" }}>
                           {formatFaixaHoras(g.horas)}
                         </p>
                         <p className="text-sm capitalize text-amber">{rotuloData(g.data)}</p>
@@ -436,10 +435,8 @@ export default function AdminReservas() {
                       </div>
                       <div className="text-right">
                         <p className="text-[0.65rem] text-cream-dim">#{g.codigo}</p>
-                        <p className={`mt-1 text-sm font-semibold ${info.className}`}>
-                          {info.label}
-                        </p>
-                        <p className="mt-1 font-display text-lg nums text-cream">
+                        <span className={`pill ${info.pillClass} mt-1`}>{info.label}</span>
+                        <p className="nums mt-1 text-lg text-cream" style={{ fontFamily: "Georgia, serif" }}>
                           {formatBRL(g.valorTotalCentavos)}
                         </p>
                       </div>
@@ -448,7 +445,7 @@ export default function AdminReservas() {
                       <button
                         onClick={() => cancelarGrupo(g)}
                         disabled={cancelandoId === g.grupoId}
-                        className="mt-3 w-full rounded-lg border border-croceta py-2 text-sm font-semibold text-croceta disabled:opacity-60"
+                        className="mt-3 w-full rounded-lg border border-croceta py-2 text-sm font-semibold text-croceta transition-transform active:scale-[0.98] disabled:opacity-60"
                       >
                         {cancelandoId === g.grupoId ? "Cancelando…" : "Cancelar"}
                       </button>

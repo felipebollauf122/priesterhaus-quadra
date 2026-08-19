@@ -70,8 +70,8 @@ export function PixPanel({
   const mime = charge.demo ? "image/svg+xml" : "image/png";
 
   return (
-    <div className="card p-5 text-center">
-      <p className="font-display text-xl font-bold uppercase tracking-[0.15em] text-amber">
+    <div className="card pop-in p-5 text-center">
+      <p className="font-display text-xl tracking-[0.1em] text-amber">
         Pague com Pix
       </p>
 
@@ -83,7 +83,7 @@ export function PixPanel({
 
       {/* hold countdown */}
       <div className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-madeira-3 px-3.5 py-1.5 text-sm">
-        <Clock size={14} aria-hidden className="text-amber" />
+        <Clock size={14} aria-hidden className={`text-amber ${expirado ? "" : "pulse-soft"}`} />
         <span className="text-xs uppercase tracking-widest text-cream-dim">
           {expirado ? "Expirou" : "Segura por"}
         </span>
@@ -93,11 +93,14 @@ export function PixPanel({
       </div>
 
       {charge.qrCodeBase64 && !expirado && (
-        <img
-          src={`data:${mime};base64,${charge.qrCodeBase64}`}
-          alt="QR Code Pix para pagamento"
-          className="mx-auto my-4 h-56 w-56 rounded-xl bg-white p-2"
-        />
+        <div className="relative mx-auto my-4 h-56 w-56">
+          <div aria-hidden className="pulse-soft absolute -inset-1.5 rounded-2xl border border-amber/30" />
+          <img
+            src={`data:${mime};base64,${charge.qrCodeBase64}`}
+            alt="QR Code Pix para pagamento"
+            className="relative h-56 w-56 rounded-xl bg-white p-2"
+          />
+        </div>
       )}
 
       {expirado ? (

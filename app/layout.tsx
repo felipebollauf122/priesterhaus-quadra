@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Cinzel, Familjen_Grotesk } from "next/font/google";
+import { Rye, Inter } from "next/font/google";
 import "./globals.css";
 
-// Display: Cinzel — classic engraved roman capitals, matches the tavern-badge
-// look of the brand. Body: Familjen Grotesk — warm grotesque, high legibility
-// on mobile. Real numbers always use tabular-nums (.nums).
-const cinzel = Cinzel({ subsets: ["latin", "latin-ext"], variable: "--font-display", weight: ["400", "600", "700"] });
-const familjen = Familjen_Grotesk({ subsets: ["latin"], variable: "--font-body", weight: ["400", "500", "600", "700"] });
+// Display: Rye — hand-cut western woodblock capitals, the saloon-sign look
+// of the brand. Body: Inter — clean, high legibility on mobile. Real numbers
+// always use tabular-nums (.nums).
+const rye = Rye({ subsets: ["latin"], variable: "--font-display", weight: "400" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-body", weight: ["400", "500", "600", "700"] });
 
 export const metadata: Metadata = {
   title: "Quadra Priesterhaus — Reserva de Quadra",
@@ -15,11 +15,11 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Quadra Priesterhaus" },
 };
 
-export const viewport = { themeColor: "#17100A" };
+export const viewport = { themeColor: "#0A0907" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${cinzel.variable} ${familjen.variable}`}>
+    <html lang="pt-BR" className={`${rye.variable} ${inter.variable}`}>
       <body>{children}</body>
     </html>
   );

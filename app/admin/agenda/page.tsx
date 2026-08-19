@@ -56,18 +56,18 @@ function addDias(data: string, delta: number): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "UTC" }).format(dt);
 }
 
-function statusInfo(status: StatusReserva): { label: string; cls: string } {
+function statusInfo(status: StatusReserva): { label: string; pillClass: string } {
   switch (status) {
     case "confirmada":
-      return { label: "Confirmada", cls: "text-musgo" };
+      return { label: "Confirmada", pillClass: "pill--ok" };
     case "pendente":
-      return { label: "Pendente", cls: "text-amber" };
+      return { label: "Pendente", pillClass: "pill--gold" };
     case "cancelada":
-      return { label: "Cancelada", cls: "text-croceta" };
+      return { label: "Cancelada", pillClass: "pill--no" };
     case "expirada":
-      return { label: "Expirada", cls: "text-cream-dim" };
+      return { label: "Expirada", pillClass: "pill--dim" };
     default:
-      return { label: status, cls: "text-cream-dim" };
+      return { label: status, pillClass: "pill--dim" };
   }
 }
 
@@ -244,14 +244,14 @@ export default function AdminAgenda() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8">
+    <main className="page-enter mx-auto max-w-2xl px-4 py-8">
       <h1 className="font-display text-3xl tracking-wide text-cream">Agenda</h1>
 
       <div className="mt-6 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setData((d) => addDias(d, -1))}
-          className="rounded-lg border border-madeira-3 px-3 py-2 text-sm text-cream-dim"
+          className="card-tap rounded-lg border border-madeira-3 px-3 py-2 text-sm text-cream-dim"
         >
           ‹ dia anterior
         </button>
@@ -264,7 +264,7 @@ export default function AdminAgenda() {
         <button
           type="button"
           onClick={() => setData((d) => addDias(d, 1))}
-          className="rounded-lg border border-madeira-3 px-3 py-2 text-sm text-cream-dim"
+          className="card-tap rounded-lg border border-madeira-3 px-3 py-2 text-sm text-cream-dim"
         >
           dia seguinte ›
         </button>
@@ -274,13 +274,13 @@ export default function AdminAgenda() {
         type="button"
         onClick={bloquearDiaInteiro}
         disabled={processando !== null}
-        className="mt-4 w-full rounded-lg border border-croceta px-4 py-2.5 text-sm font-semibold text-croceta disabled:opacity-50"
+        className="mt-4 w-full rounded-lg border border-croceta px-4 py-2.5 text-sm font-semibold text-croceta transition-transform active:scale-[0.98] disabled:opacity-50"
       >
         {processando === "dia" ? "Bloqueando dia…" : "Bloquear dia inteiro"}
       </button>
 
       {erro && (
-        <p className="mt-4 rounded-lg border border-croceta/40 bg-croceta/10 p-3 text-sm text-croceta" role="alert">
+        <p className="mt-4 rounded-xl border border-croceta/40 bg-croceta/10 p-3 text-sm text-croceta" role="alert">
           {erro}
         </p>
       )}
@@ -303,23 +303,20 @@ export default function AdminAgenda() {
             {linhas.map((linha) => (
               <li
                 key={linha.hora}
-                className="enamel--free bolt relative rounded-xl p-4 pt-5"
+                className="enamel--free relative rounded-xl p-4"
               >
-                <span className="b3" aria-hidden />
-                <span className="b4" aria-hidden />
-
                 {linha.estado === "livre" && (
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-display nums text-xl text-cream">
+                    <span className="nums text-xl text-cream" style={{ fontFamily: "Georgia, serif" }}>
                       {formatHora(linha.hora)}
                     </span>
                     <div className="flex items-center gap-3">
-                      <span className="text-sm text-cream-dim">Livre</span>
+                      <span className="pill pill--ok">Livre</span>
                       <button
                         type="button"
                         onClick={() => bloquearHora(linha.hora)}
                         disabled={processando !== null}
-                        className="rounded-lg border border-amber px-3 py-1.5 text-xs font-semibold text-amber disabled:opacity-50"
+                        className="btn-outline rounded-lg px-3 py-1.5 text-xs disabled:opacity-50"
                       >
                         {processando === `bloquear-${linha.hora}` ? "Bloqueando…" : "Bloquear"}
                       </button>
@@ -330,7 +327,7 @@ export default function AdminAgenda() {
                 {linha.estado === "reservado" && (
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="font-display nums text-xl text-cream">
+                      <span className="nums text-xl text-cream" style={{ fontFamily: "Georgia, serif" }}>
                         {formatHora(linha.hora)}
                       </span>
                       {linha.reserva ? (
@@ -339,18 +336,17 @@ export default function AdminAgenda() {
                           <p className="text-sm text-cream-dim">
                             {formatPhone(linha.reserva.telefone)}
                           </p>
-                          <p className="mt-1 text-xs">
-                            <span className={statusInfo(linha.reserva.status).cls}>
+                          <div className="mt-1.5 flex items-center gap-2">
+                            <span className={`pill ${statusInfo(linha.reserva.status).pillClass}`}>
                               {statusInfo(linha.reserva.status).label}
                             </span>
-                            {" · "}
-                            <span className="nums text-amber">
+                            <span className="nums text-xs text-amber">
                               {formatBRL(linha.reserva.valor_centavos)}
                             </span>
-                          </p>
+                          </div>
                         </>
                       ) : (
-                        <p className="mt-1 text-sm text-cream-dim">Reservado</p>
+                        <span className="pill pill--dim mt-1">Reservado</span>
                       )}
                     </div>
                     {linha.reserva && (
@@ -358,7 +354,7 @@ export default function AdminAgenda() {
                         type="button"
                         onClick={() => linha.reserva && cancelar(linha.reserva)}
                         disabled={processando !== null}
-                        className="shrink-0 rounded-lg border border-croceta px-3 py-1.5 text-xs font-semibold text-croceta disabled:opacity-50"
+                        className="shrink-0 rounded-lg border border-croceta px-3 py-1.5 text-xs font-semibold text-croceta transition-transform active:scale-[0.98] disabled:opacity-50"
                       >
                         {processando === `cancelar-${linha.reserva.id}` ? "Cancelando…" : "Cancelar"}
                       </button>
@@ -369,18 +365,20 @@ export default function AdminAgenda() {
                 {linha.estado === "bloqueado" && (
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <span className="font-display nums text-xl text-cream">
+                      <span className="nums text-xl text-cream" style={{ fontFamily: "Georgia, serif" }}>
                         {formatHora(linha.hora)}
                       </span>
-                      <p className="text-sm text-cream-dim">
-                        {linha.bloqueio?.motivo ? linha.bloqueio.motivo : "Bloqueado"}
+                      <p className="mt-1.5">
+                        <span className="pill pill--no">
+                          {linha.bloqueio?.motivo ? linha.bloqueio.motivo : "Bloqueado"}
+                        </span>
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => linha.bloqueio && desbloquear(linha.bloqueio)}
                       disabled={processando !== null || !linha.bloqueio}
-                      className="shrink-0 rounded-lg border border-amber px-3 py-1.5 text-xs font-semibold text-amber disabled:opacity-50"
+                      className="btn-outline shrink-0 rounded-lg px-3 py-1.5 text-xs disabled:opacity-50"
                     >
                       {processando === `desbloquear-${linha.bloqueio?.id}` ? "Removendo…" : "Desbloquear"}
                     </button>

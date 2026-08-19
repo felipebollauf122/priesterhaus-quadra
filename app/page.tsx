@@ -46,7 +46,7 @@ export default function Home() {
       {/* Full-page venue photo, dark warm overlay — content floats on top */}
       <div className="fixed inset-0">
         <Image
-          src="/bg-lanchonete.webp"
+          src="/bg-priesterhaus.png"
           alt=""
           fill
           priority
@@ -54,48 +54,45 @@ export default function Home() {
           className="object-cover"
         />
         <div className="absolute inset-0 bg-brasa/50" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/85" />
+        <div className="absolute inset-0 bg-linear-to-b from-black/45 via-black/25 to-black/85" />
       </div>
 
-      <div className="relative mx-auto max-w-md px-5">
+      <div className="page-enter relative mx-auto max-w-md px-5">
         {/* Notification bell */}
         <div className="flex justify-end pt-4">
-          <button type="button" aria-label="Notificações" className="p-1 text-cream/90">
+          <button
+            type="button"
+            aria-label="Notificações"
+            className="p-1 text-cream/90 transition active:scale-90"
+          >
             <Bell size={22} strokeWidth={1.8} aria-hidden />
           </button>
         </div>
 
-        {/* Brand lockup: monk badge + QUADRA + wordmark */}
+        {/* Brand lockup: monk badge + QUADRA + wordmark, single engraved asset */}
         <div className="flex flex-col items-center text-center">
           <Image
-            src="/priesterhaus-logo.png"
-            alt="Priesterhaus — monge com caneca de chope"
-            width={150}
-            height={140}
+            src="/quadra-logo-lockup.png"
+            alt="Quadra Priesterhaus"
+            width={163}
+            height={188}
             priority
-            className="h-auto w-[150px] drop-shadow-[0_4px_18px_rgba(0,0,0,.6)]"
+            className="h-[188px] w-[163px] drop-shadow-[0_3px_12px_rgba(0,0,0,.6)]"
           />
-          <div className="mt-3 flex w-full max-w-[250px] items-center gap-3">
-            <span className="h-px flex-1 bg-cream/45" aria-hidden />
-            <span className="font-display text-xs font-semibold uppercase tracking-[0.45em] text-cream">
-              Quadra
-            </span>
-            <span className="h-px flex-1 bg-cream/45" aria-hidden />
-          </div>
-          <p className="mt-1 whitespace-nowrap font-display text-[min(6.6vw,1.75rem)] font-bold uppercase leading-none text-cream">
-            Priesterhaus
-          </p>
         </div>
 
         {/* Headline + price, left aligned like the poster */}
-        <h1 className="mt-8 font-display text-[2rem] font-bold uppercase leading-[1.12] tracking-wide text-cream drop-shadow-[0_2px_10px_rgba(0,0,0,.6)]">
+        <h1 className="font-display mt-2 text-[2rem] leading-[1.13] text-cream drop-shadow-[0_2px_10px_rgba(0,0,0,.6)]">
           Reserve
           <br />sua quadra
           <br />e viva o jogo!
         </h1>
 
         <p className="mt-5 text-[0.95rem] text-cream-dim">Aluguel da quadra por apenas</p>
-        <p className="mt-1 text-4xl font-bold text-white nums drop-shadow-[0_2px_10px_rgba(0,0,0,.6)]">
+        <p
+          className="nums mt-1 text-4xl font-bold text-amber-light drop-shadow-[0_2px_10px_rgba(0,0,0,.6)]"
+          style={{ fontFamily: "Georgia, serif" }}
+        >
           {formatBRL(preco)}{" "}
           <span className="text-xl font-semibold text-cream-dim">/ hora</span>
         </p>
@@ -107,14 +104,14 @@ export default function Home() {
 
         <Link
           href="/reservar"
-          className="btn-gold mt-6 flex items-center justify-center gap-2 rounded-xl px-4 py-4 font-display text-lg font-bold uppercase tracking-widest"
+          className="btn-gold mt-6 flex items-center justify-center gap-2 rounded-xl px-4 py-4 font-display text-lg tracking-widest"
         >
           <CalendarDays size={20} aria-hidden /> Reservar agora
         </Link>
 
         {/* Opening hours */}
         <section className="card mt-6 p-5">
-          <h3 className="text-[0.7rem] font-bold uppercase tracking-[0.25em] text-amber">
+          <h3 className="font-display text-xs tracking-[0.2em] text-amber">
             Horários de funcionamento
           </h3>
           <div className="mt-4 space-y-4">

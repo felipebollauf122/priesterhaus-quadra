@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --brasa: #17100A;        /* base — dark wood wall */
-  --madeira: #241A10;      /* card / elevated surface */
-  --madeira-3: #45351F;    /* card border, dividers, field edges */
-  --amber: #D8A94E;        /* gold — CTA, accents, price */
-  --amber-deep: #A97C2F;   /* gold shadow side */
-  --amber-light: #EFCB78;  /* gold highlight */
-  --croceta: #C65B4E;      /* unavailable / danger */
-  --cream: #F1E6CE;        /* primary text */
-  --cream-dim: #B3A488;    /* secondary text */
+  --brasa: #0A0907;        /* base — near-black tavern wall */
+  --madeira: #17130E;      /* card / elevated surface */
+  --madeira-2: #201A12;    /* secondary panel tone */
+  --madeira-3: #3A2C1A;    /* card border, dividers, field edges */
+  --amber: #D4A646;        /* gold — CTA, accents, price */
+  --amber-deep: #A9782C;   /* gold shadow side */
+  --amber-light: #E6BD69;  /* gold highlight */
+  --croceta: #C65B4E;      /* unavailable / danger text */
+  --cream: #F3E6CA;        /* primary text */
+  --cream-dim: #B9AD98;    /* secondary text */
   --musgo: #9DBB7E;        /* available / confirmed */
   --whats: #2FA65A;        /* WhatsApp green */
 }
@@ -17,8 +18,11 @@
 @theme inline {
   --color-brasa: var(--brasa);
   --color-madeira: var(--madeira);
+  --color-madeira-2: var(--madeira-2);
   --color-madeira-3: var(--madeira-3);
   --color-amber: var(--amber);
+  --color-amber-deep: var(--amber-deep);
+  --color-amber-light: var(--amber-light);
   --color-croceta: var(--croceta);
   --color-cream: var(--cream);
   --color-cream-dim: var(--cream-dim);
@@ -40,9 +44,9 @@ body {
   background-color: var(--brasa);
   background-image:
     /* warm glow from the Edison bulbs, top */
-    radial-gradient(140% 50% at 50% -8%, rgba(216,169,78,.13), transparent 60%),
+    radial-gradient(140% 50% at 50% -8%, rgba(212,166,70,.10), transparent 60%),
     /* night vignette for text contrast */
-    radial-gradient(120% 120% at 50% 38%, transparent 45%, rgba(0,0,0,.62) 100%),
+    radial-gradient(120% 120% at 50% 38%, transparent 40%, rgba(0,0,0,.72) 100%),
     /* real dark-oak texture: grain, hop vines, ghost mark baked in */
     url("/bg-textura.webp");
   background-attachment: fixed;
@@ -53,9 +57,11 @@ body {
 
 /* ── Type roles ──────────────────────────────────────────────────── */
 .font-display {
-  font-family: var(--font-display), serif;
-  letter-spacing: .06em;
-  font-weight: 600;
+  font-family: var(--font-display), Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  font-weight: 400;
+  text-shadow: 0 1px 0 rgba(255,255,255,.04);
 }
 .nums { font-variant-numeric: tabular-nums; }
 
@@ -63,75 +69,94 @@ body {
 .card, .enamel--free {
   position: relative;
   background:
-    linear-gradient(165deg, rgba(216,169,78,.05), transparent 45%),
-    var(--madeira);
-  border: 1px solid rgba(216,169,78,.28);
-  box-shadow: 0 8px 22px rgba(0,0,0,.45);
+    linear-gradient(145deg, rgba(212,166,70,.06), transparent 45%),
+    linear-gradient(145deg, rgba(41,33,23,.82), rgba(19,16,12,.94));
+  border: 1px solid rgba(212,166,70,.38);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.025), 0 10px 25px rgba(0,0,0,.35);
   border-radius: 14px;
 }
 .card--soft {
-  background: rgba(36,26,16,.72);
-  border: 1px solid rgba(216,169,78,.16);
+  background: rgba(32,26,18,.72);
+  border: 1px solid rgba(212,166,70,.16);
   border-radius: 14px;
+}
+/* interactive card lift — pointer devices only, so touch taps stay crisp */
+.card-tap {
+  transition: transform .15s cubic-bezier(.22,1,.36,1), box-shadow .15s ease, border-color .15s ease;
+}
+.card-tap:active { transform: scale(.98); }
+@media (hover: hover) {
+  .card-tap:hover { border-color: rgba(212,166,70,.6); }
 }
 
 /* ── Gold CTA button ─────────────────────────────────────────────── */
 .brass, .btn-gold {
-  background: linear-gradient(180deg, var(--amber-light), var(--amber) 48%, var(--amber-deep));
-  color: #2A1B08;
+  background: linear-gradient(180deg, rgba(255,255,255,.14), transparent 40%), linear-gradient(180deg, var(--amber-light), var(--amber-deep));
+  color: #171006;
   font-weight: 600;
-  border: 1px solid rgba(255,244,214,.4);
-  box-shadow: 0 2px 0 var(--amber-deep), 0 8px 18px rgba(0,0,0,.45);
-  text-shadow: 0 1px 0 rgba(255,255,255,.3);
+  border: 1px solid #E2B65F;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 2px 0 var(--amber-deep), 0 8px 18px rgba(0,0,0,.4);
+  text-shadow: none;
+  transition: transform .12s ease, box-shadow .12s ease;
 }
 .brass:active, .btn-gold:active {
   transform: translateY(2px);
-  box-shadow: 0 0 0 var(--amber-deep), 0 4px 10px rgba(0,0,0,.4);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 0 0 var(--amber-deep), 0 4px 10px rgba(0,0,0,.4);
 }
 .btn-outline {
-  border: 1px solid rgba(216,169,78,.55);
+  border: 1px solid rgba(212,166,70,.55);
   color: var(--amber);
   font-weight: 600;
-  background: rgba(216,169,78,.06);
+  background: rgba(212,166,70,.06);
+  transition: transform .12s ease, background-color .15s ease;
 }
+.btn-outline:active { transform: scale(.98); }
 .btn-whatsapp {
   background: linear-gradient(180deg, #3DBD6C, var(--whats) 55%, #237E44);
   color: #fff;
   font-weight: 600;
   border: 1px solid rgba(255,255,255,.25);
   box-shadow: 0 2px 0 #1E6B3A, 0 8px 18px rgba(0,0,0,.45);
+  transition: transform .12s ease, box-shadow .12s ease;
 }
 .btn-whatsapp:active { transform: translateY(2px); box-shadow: 0 0 0 #1E6B3A, 0 4px 10px rgba(0,0,0,.4); }
 
-/* ── Status pills ────────────────────────────────────────────────── */
+/* ── Status pills / badges ───────────────────────────────────────── */
 .pill {
   display: inline-flex; align-items: center;
   border-radius: 999px;
-  padding: .2rem .65rem;
+  padding: .3rem .7rem;
   font-size: .68rem;
   font-weight: 700;
-  letter-spacing: .04em;
+  letter-spacing: .03em;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .2s cubic-bezier(.22,1,.36,1);
 }
-.pill--ok   { background: rgba(93,123,76,.30); color: var(--musgo); border: 1px solid rgba(157,187,126,.35); }
-.pill--no   { background: rgba(123,45,38,.35); color: #E0988D; border: 1px solid rgba(198,91,78,.35); }
-.pill--gold { background: rgba(216,169,78,.16); color: var(--amber); border: 1px solid rgba(216,169,78,.45); }
-.pill--dim  { background: rgba(179,164,136,.12); color: var(--cream-dim); border: 1px solid rgba(179,164,136,.25); }
+.pill--ok   { background: linear-gradient(180deg,#5B7A34,#33461D); color: #F3F2DD; border: 1px solid rgba(255,255,255,.05); }
+.pill--no   { background: linear-gradient(180deg,#8A4A34,#5B281C); color: #F2DDD6; border: 1px solid rgba(255,255,255,.05); }
+.pill--gold { background: linear-gradient(180deg,#E7BD69,#C99232); color: #171006; border: 1px solid rgba(255,255,255,.05); }
+.pill--dim  { background: rgba(185,173,152,.12); color: var(--cream-dim); border: 1px solid rgba(185,173,152,.25); }
 
-/* ── Legacy no-ops (old enamel plaque decorations) ───────────────── */
+/* ── Legacy alias (old enamel plaque naming, same visual as .card) ─ */
 .enamel--taken {
-  background: rgba(23,16,10,.6);
-  border: 1px solid rgba(69,53,31,.6);
+  background: rgba(23,16,10,.65);
+  border: 1px solid rgba(58,44,26,.7);
   border-radius: 14px;
-  opacity: .75;
+  opacity: .7;
 }
 
 /* form fields read as fillable, not holes */
 input, select, textarea {
-  background: linear-gradient(#120c07, #1b130a);
-  box-shadow: inset 0 2px 5px rgba(0,0,0,.5), inset 0 0 0 1px rgba(216,169,78,.06);
+  background: rgba(43,36,27,.66);
+  border: 1px solid var(--madeira-3);
+  box-shadow: inset 0 1px 8px rgba(0,0,0,.28);
   border-radius: 10px;
+  transition: border-color .15s ease, box-shadow .15s ease;
 }
-input::placeholder, textarea::placeholder { color: rgba(179,164,136,.55); }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--amber);
+  box-shadow: inset 0 1px 8px rgba(0,0,0,.28), 0 0 0 3px rgba(212,166,70,.14);
+}
+input::placeholder, textarea::placeholder { color: rgba(185,173,152,.55); }
 
 /* focus visibility (a11y) */
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
@@ -140,7 +165,52 @@ input::placeholder, textarea::placeholder { color: rgba(179,164,136,.55); }
 }
 
 /* thin gold divider used inside cards */
-.divider-gold { border-top: 1px solid rgba(216,169,78,.18); }
+.divider-gold { border-top: 1px solid rgba(212,166,70,.18); }
+
+/* ── Motion system — purposeful, brief, cancels under reduced motion ─ */
+@keyframes rh-rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-enter { animation: rh-rise-in .42s cubic-bezier(.22,1,.36,1) both; }
+
+@keyframes rh-pop-in {
+  0%   { opacity: 0; transform: scale(.82); }
+  55%  { opacity: 1; transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+.pop-in { animation: rh-pop-in .55s cubic-bezier(.22,1,.36,1) both; }
+
+@keyframes rh-pulse-soft {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .5; }
+}
+.pulse-soft { animation: rh-pulse-soft 2.4s ease-in-out infinite; }
+
+@keyframes rh-shimmer {
+  0%   { background-position: -150% 0; }
+  100% { background-position: 150% 0; }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(212,166,70,.05), rgba(212,166,70,.14), rgba(212,166,70,.05));
+  background-size: 200% 100%;
+  animation: rh-shimmer 1.7s ease-in-out infinite;
+  border-radius: 14px;
+}
+
+@keyframes rh-grow-up {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+.bar-grow { transform-origin: bottom; animation: rh-grow-up .6s cubic-bezier(.22,1,.36,1) both; }
+
+@keyframes rh-draw-ring {
+  from { stroke-dashoffset: 220; }
+  to   { stroke-dashoffset: 0; }
+}
+.draw-ring { stroke-dasharray: 220; animation: rh-draw-ring .7s cubic-bezier(.22,1,.36,1) both; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

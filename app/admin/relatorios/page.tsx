@@ -88,14 +88,14 @@ export default function AdminRelatorios() {
 
   const botaoFiltroCls = (ativo: boolean) =>
     ativo
-      ? "brass rounded-lg px-3 py-2 text-center text-sm font-display tracking-wide"
-      : "rounded-lg border border-amber px-3 py-2 text-center text-sm font-display tracking-wide text-amber";
+      ? "btn-gold rounded-lg px-3 py-2 text-center text-sm font-display tracking-wide"
+      : "btn-outline rounded-lg px-3 py-2 text-center text-sm font-display tracking-wide";
 
   const semDados =
     !carregando && !erro && relatorio !== null && relatorio.numeroReservas === 0;
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8">
+    <main className="page-enter mx-auto max-w-2xl px-4 py-8">
       <h1 className="font-display text-3xl tracking-wide text-cream">Relatórios</h1>
 
       <div className="mt-6 grid grid-cols-3 gap-2">
@@ -111,7 +111,7 @@ export default function AdminRelatorios() {
       </div>
 
       <div className="mt-4 enamel--free rounded-xl p-4">
-        <p className="text-[0.65rem] uppercase tracking-widest text-cream-dim">Período personalizado</p>
+        <p className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-amber/85">Período personalizado</p>
         <div className="mt-2 grid grid-cols-2 gap-3">
           <label className="block text-sm text-cream-dim">
             Início
@@ -134,7 +134,7 @@ export default function AdminRelatorios() {
         </div>
         <button
           onClick={aplicarPersonalizado}
-          className="brass mt-3 w-full rounded-lg px-4 py-2 text-center font-display text-base tracking-wide"
+          className="btn-gold mt-3 w-full rounded-lg px-4 py-2 text-center font-display text-base tracking-wide"
         >
           Aplicar
         </button>
@@ -150,29 +150,33 @@ export default function AdminRelatorios() {
         </p>
       ) : relatorio ? (
         <div className="mt-6 grid grid-cols-2 gap-3">
-          <div className="enamel--free rounded-xl p-4">
-            <p className="text-[0.65rem] uppercase tracking-widest text-cream-dim">Faturamento</p>
-            <p className="mt-1 font-display text-2xl text-amber nums">
+          <div className="enamel--free card-tap rounded-xl p-4">
+            <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-amber/80">Faturamento</p>
+            <p className="nums mt-1.5 text-2xl text-amber-light" style={{ fontFamily: "Georgia, serif" }}>
               {formatBRL(relatorio.faturamentoCentavos)}
             </p>
           </div>
-          <div className="enamel--free rounded-xl p-4">
-            <p className="text-[0.65rem] uppercase tracking-widest text-cream-dim">Reservas</p>
-            <p className="mt-1 font-display text-2xl text-cream nums">{relatorio.numeroReservas}</p>
+          <div className="enamel--free card-tap rounded-xl p-4">
+            <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-amber/80">Reservas</p>
+            <p className="nums mt-1.5 text-2xl text-cream" style={{ fontFamily: "Georgia, serif" }}>
+              {relatorio.numeroReservas}
+            </p>
           </div>
-          <div className="enamel--free rounded-xl p-4">
-            <p className="text-[0.65rem] uppercase tracking-widest text-cream-dim">Horas alugadas</p>
-            <p className="mt-1 font-display text-2xl text-cream nums">{relatorio.horasAlugadas}</p>
+          <div className="enamel--free card-tap rounded-xl p-4">
+            <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-amber/80">Horas alugadas</p>
+            <p className="nums mt-1.5 text-2xl text-cream" style={{ fontFamily: "Georgia, serif" }}>
+              {relatorio.horasAlugadas}
+            </p>
           </div>
-          <div className="enamel--free rounded-xl p-4">
-            <p className="text-[0.65rem] uppercase tracking-widest text-cream-dim">Ticket médio</p>
-            <p className="mt-1 font-display text-2xl text-cream nums">
+          <div className="enamel--free card-tap rounded-xl p-4">
+            <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-amber/80">Ticket médio</p>
+            <p className="nums mt-1.5 text-2xl text-cream" style={{ fontFamily: "Georgia, serif" }}>
               {formatBRL(relatorio.ticketMedioCentavos)}
             </p>
           </div>
-          <div className="enamel--free rounded-xl p-4 col-span-2">
-            <p className="text-[0.65rem] uppercase tracking-widest text-cream-dim">Taxa de ocupação</p>
-            <p className="mt-1 font-display text-2xl text-cream nums">
+          <div className="enamel--free card-tap rounded-xl p-4 col-span-2">
+            <p className="text-[0.62rem] font-bold uppercase tracking-[0.18em] text-amber/80">Taxa de ocupação</p>
+            <p className="nums mt-1.5 text-2xl text-cream" style={{ fontFamily: "Georgia, serif" }}>
               {Math.round(relatorio.taxaOcupacao * 100)}%
             </p>
           </div>

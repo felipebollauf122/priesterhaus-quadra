@@ -40,22 +40,24 @@ export default function Ok({ params }: { params: Promise<{ data: string }> }) {
   })();
 
   return (
-    <main className="mx-auto max-w-md px-4 pb-12 pt-10 text-center">
+    <main className="page-enter mx-auto max-w-md px-4 pb-12 pt-10 text-center">
       <Image
-        src="/priesterhaus-logo.png"
+        src="/emblem-gold.png"
         alt=""
-        width={110}
-        height={102}
+        width={168}
+        height={168}
         priority
-        className="mx-auto h-auto"
+        className="pop-in mx-auto h-42 w-42 mix-blend-screen"
       />
 
-      <h1 className="font-display mt-4 text-3xl font-bold uppercase tracking-wide text-cream">
+      <h1 className="font-display mt-1 text-3xl leading-tight text-cream">
         Reserva
         <br />
         confirmada!
       </h1>
-      <p className="mt-2 text-sm text-cream-dim">Sua quadra está reservada.</p>
+      <p className="mt-2 text-sm text-cream/80" style={{ fontFamily: "Georgia, serif" }}>
+        Sua quadra está reservada.
+      </p>
 
       <div className="card mt-6 p-5 text-left">
         <div className="space-y-4 text-sm">
@@ -86,14 +88,19 @@ export default function Ok({ params }: { params: Promise<{ data: string }> }) {
         {codigo && (
           <div className="divider-gold mt-4 pt-4">
             <p className="text-xs text-cream-dim">Código da reserva</p>
-            <p className="font-display mt-1 text-3xl font-bold text-amber nums">#{codigo}</p>
+            <p
+              className="pop-in nums mt-1 text-3xl font-bold text-amber"
+              style={{ fontFamily: "Georgia, serif", animationDelay: "180ms" }}
+            >
+              #{codigo}
+            </p>
           </div>
         )}
       </div>
 
       <a
         href={`https://wa.me/${WHATS}?text=${msg}`}
-        className="btn-whatsapp mt-6 flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 font-display text-base font-bold uppercase tracking-widest"
+        className="btn-whatsapp mt-6 flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 font-display text-base tracking-widest"
       >
         <MessageCircle size={19} aria-hidden /> Enviar no WhatsApp
       </a>
@@ -101,13 +108,13 @@ export default function Ok({ params }: { params: Promise<{ data: string }> }) {
         href={agendaHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="btn-outline mt-3 flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 font-display text-base font-bold uppercase tracking-widest"
+        className="btn-outline mt-3 flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 font-display text-base tracking-widest"
       >
         <CalendarPlus size={19} aria-hidden /> Adicionar ao calendário
       </a>
       <Link
         href="/"
-        className="mt-5 inline-flex items-center gap-1.5 text-sm text-cream-dim underline-offset-4 hover:underline"
+        className="mt-5 inline-flex items-center gap-1.5 text-sm text-cream-dim transition active:scale-95"
       >
         <Home size={15} aria-hidden /> Voltar para início
       </Link>

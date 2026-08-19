@@ -7,7 +7,7 @@ const WHATS = process.env.NEXT_PUBLIC_WHATSAPP ?? "5547884453086";
 
 export default function Contato() {
   return (
-    <main className="mx-auto max-w-md px-4 pb-28">
+    <main className="page-enter mx-auto max-w-md px-4 pb-28">
       <SignHeader titulo="Contato" voltarHref="/" />
 
       <div className="card p-6 text-center">
@@ -19,9 +19,7 @@ export default function Contato() {
           priority
           className="mx-auto h-auto"
         />
-        <p className="font-display mt-3 text-2xl font-bold uppercase tracking-wide text-cream">
-          Quadra Priesterhaus
-        </p>
+        <p className="font-display mt-3 text-2xl text-cream">Quadra Priesterhaus</p>
         <p className="mt-1 text-[0.68rem] font-semibold uppercase tracking-[0.25em] text-amber">
           Casa do Padre · Chopp Croceta
         </p>
@@ -31,7 +29,7 @@ export default function Contato() {
 
         <a
           href={`https://wa.me/${WHATS}`}
-          className="btn-whatsapp mt-6 flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 font-display text-base font-bold uppercase tracking-widest"
+          className="btn-whatsapp mt-6 flex items-center justify-center gap-2 rounded-xl px-4 py-3.5 font-display text-base tracking-widest"
         >
           <MessageCircle size={19} aria-hidden /> Falar no WhatsApp
         </a>
