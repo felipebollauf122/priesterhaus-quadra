@@ -74,10 +74,10 @@ export default function Home() {
           <Image
             src="/quadra-logo-lockup.png"
             alt="Quadra Priesterhaus"
-            width={163}
-            height={188}
+            width={500}
+            height={500}
             priority
-            className="h-[188px] w-[163px] drop-shadow-[0_3px_12px_rgba(0,0,0,.6)]"
+            className="h-47.5 w-47.5 drop-shadow-[0_3px_12px_rgba(0,0,0,.6)]"
           />
         </div>
 
