@@ -35,6 +35,11 @@
 html, body {
   background: var(--brasa);
   color: var(--cream);
+  /* single-column mobile app — no ancestor should ever scroll sideways */
+  overflow-x: hidden;
+  /* kill iOS rubber-band bounce so the fixed bottom nav never detaches
+     from the screen edge during overscroll */
+  overscroll-behavior-y: none;
 }
 
 /* ── Dark wood wall with faint hop-vine line art ─────────────────── */
