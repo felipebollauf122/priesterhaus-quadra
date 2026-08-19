@@ -2,12 +2,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, CalendarRange, ClipboardList, BarChart3, Settings } from "lucide-react";
+import { LayoutDashboard, CalendarRange, ClipboardList, Repeat, BarChart3, Settings } from "lucide-react";
 
 const items = [
   { href: "/admin", label: "Dashboard", Icon: LayoutDashboard },
   { href: "/admin/agenda", label: "Agenda", Icon: CalendarRange },
   { href: "/admin/reservas", label: "Reservas", Icon: ClipboardList },
+  { href: "/admin/horarios-fixos", label: "Fixos", Icon: Repeat },
   { href: "/admin/relatorios", label: "Relatórios", Icon: BarChart3 },
   { href: "/admin/configuracoes", label: "Config.", Icon: Settings },
 ];

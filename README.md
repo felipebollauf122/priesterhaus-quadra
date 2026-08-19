@@ -102,9 +102,11 @@ implementar essa interface — o resto do app não muda.
 2. Na Vercel, **Import Project** → selecione o repo.
 3. Em **Settings → Environment Variables**, cadastre todas as variáveis da tabela acima
    (use as credenciais de **produção** do Mercado Pago quando for pro ar de verdade).
-4. Deploy. O `vercel.json` já agenda o cron de limpeza diário
-   (`/api/cron/faxina`, 06:00 UTC) — a Vercel envia `Authorization: Bearer <CRON_SECRET>`,
-   então o `CRON_SECRET` na Vercel deve ser o mesmo do ambiente.
+4. Deploy. O `vercel.json` já agenda os crons diários — limpeza
+   (`/api/cron/faxina`, 06:00 UTC) e geração de horários fixos
+   (`/api/cron/horarios-fixos`, 05:00 UTC) — a Vercel envia
+   `Authorization: Bearer <CRON_SECRET>`, então o `CRON_SECRET` na Vercel deve
+   ser o mesmo do ambiente.
 
 ## Notificações (push)
 
@@ -136,6 +138,16 @@ rodar a cada 15–30min é seguro):
 Troque `SEU_CRON_SECRET` pelo mesmo valor de `CRON_SECRET` configurado na Vercel, e
 `SEU_DOMINIO` pelo domínio de produção. Não precisa de container nem porta — é só uma
 chamada HTTP de saída.
+
+## Horários fixos (recorrentes)
+
+Em **Admin → Fixos** (`/admin/horarios-fixos`) dá pra cadastrar clientes que jogam toda
+semana no mesmo dia/horário (ex.: "João toda quarta 20h"). O cron diário
+[`/api/cron/horarios-fixos`](app/api/cron/horarios-fixos/route.ts) materializa as próximas
+8 semanas de cada horário fixo ativo como reservas normais (confirmadas direto, sem Pix,
+sem notificar o admin de "nova venda" toda semana). É idempotente: cancelar uma ocorrência
+pela Agenda pula só aquela semana — o cron nunca a recria. O botão "Gerar agora" na própria
+tela roda a mesma geração na hora, sem esperar o cron do dia seguinte.
 
 ## Limpeza automática / retenção
 

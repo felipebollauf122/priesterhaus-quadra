@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useAdminAuth } from "@/lib/admin-context";
 import { formatBRL } from "@/lib/money";
 import { formatPhone } from "@/lib/phone";
-import { todayInSP } from "@/lib/datetime";
+import { todayInSP, weekdayOf } from "@/lib/datetime";
+import { Repeat } from "lucide-react";
 
 type StatusReserva = "pendente" | "confirmada" | "cancelada" | "expirada";
 
@@ -25,6 +26,7 @@ type Reserva = {
   cancelada_em: string | null;
   cancelada_por: string | null;
   quadra_id: string | null;
+  horario_fixo_id: string | null;
 };
 
 type Bloqueio = {
@@ -46,14 +48,36 @@ type Linha =
   | { hora: number; estado: "reservado"; reserva: Reserva | null }
   | { hora: number; estado: "bloqueado"; bloqueio: Bloqueio | null };
 
+type ResumoDia = { total: number; temFixo: boolean; bloqueadoDiaInteiro: boolean };
+
 function formatHora(h: number): string {
   return `${String(h).padStart(2, "0")}:00`;
 }
 
-function addDias(data: string, delta: number): string {
-  const dt = new Date(`${data}T12:00:00Z`);
-  dt.setUTCDate(dt.getUTCDate() + delta);
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "UTC" }).format(dt);
+function mesDeData(data: string): string {
+  return data.slice(0, 7);
+}
+
+function primeiroDiaMes(mes: string): string {
+  return `${mes}-01`;
+}
+
+function ultimoDiaMes(mes: string): string {
+  const [ano, m] = mes.split("-").map(Number);
+  const dias = new Date(Date.UTC(ano, m, 0)).getUTCDate();
+  return `${mes}-${String(dias).padStart(2, "0")}`;
+}
+
+function addMeses(mes: string, delta: number): string {
+  const [ano, m] = mes.split("-").map(Number);
+  const d = new Date(Date.UTC(ano, m - 1 + delta, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+function rotuloMes(mes: string): string {
+  const dt = new Date(`${primeiroDiaMes(mes)}T12:00:00Z`);
+  const texto = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(dt);
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
 function statusInfo(status: StatusReserva): { label: string; pillClass: string } {
@@ -93,82 +117,110 @@ function montarLinhas(slots: Slot[], reservas: Reserva[], bloqueios: Bloqueio[])
   });
 }
 
+function montarResumoMes(reservas: Reserva[], bloqueios: Bloqueio[]): Map<string, ResumoDia> {
+  const mapa = new Map<string, ResumoDia>();
+  function linha(data: string): ResumoDia {
+    let r = mapa.get(data);
+    if (!r) {
+      r = { total: 0, temFixo: false, bloqueadoDiaInteiro: false };
+      mapa.set(data, r);
+    }
+    return r;
+  }
+  for (const r of reservas) {
+    if (r.status !== "pendente" && r.status !== "confirmada") continue;
+    const resumo = linha(r.data);
+    resumo.total++;
+    if (r.horario_fixo_id) resumo.temFixo = true;
+  }
+  for (const b of bloqueios) {
+    if (b.hora_inicio === null) linha(b.data).bloqueadoDiaInteiro = true;
+  }
+  return mapa;
+}
+
 export default function AdminAgenda() {
   const { chamar } = useAdminAuth();
-  const [data, setData] = useState(() => todayInSP(new Date()));
+  const hoje = todayInSP(new Date());
+  const [mesAtual, setMesAtual] = useState(() => mesDeData(hoje));
+  const [data, setData] = useState(hoje);
+
+  const [reservasMes, setReservasMes] = useState<Reserva[]>([]);
+  const [bloqueiosMes, setBloqueiosMes] = useState<Bloqueio[]>([]);
   const [slots, setSlots] = useState<Slot[]>([]);
-  const [reservas, setReservas] = useState<Reserva[]>([]);
-  const [bloqueios, setBloqueios] = useState<Bloqueio[]>([]);
-  const [carregando, setCarregando] = useState(true);
+  const [carregandoMes, setCarregandoMes] = useState(true);
+  const [carregandoDia, setCarregandoDia] = useState(true);
   const [erro, setErro] = useState("");
   const [processando, setProcessando] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelado = false;
-
-    async function carregar() {
-      setCarregando(true);
-      setErro("");
-      try {
-        const [dispJson, listarResp, bloqueiosResp] = await Promise.all([
-          fetch(`/api/disponibilidade?data=${data}`).then((r) => r.json()),
-          chamar("listar", { data }),
-          chamar("listar-bloqueios", { data }),
-        ]);
-        if (cancelado) return;
-
-        if (!dispJson || dispJson.error) {
-          setErro("Não foi possível carregar a agenda deste dia.");
-          setSlots([]);
-          setReservas([]);
-          setBloqueios([]);
-          return;
-        }
-
-        setSlots(dispJson.slots ?? []);
-        setReservas(
-          ((listarResp?.reservas ?? []) as Reserva[]).filter((r) => r.data === data)
-        );
-        setBloqueios(
-          ((bloqueiosResp?.bloqueios ?? []) as Bloqueio[]).filter((b) => b.data === data)
-        );
-      } catch {
-        if (cancelado) return;
-        setErro("Falha de conexão. Verifique sua internet e tente novamente.");
-      } finally {
-        if (!cancelado) setCarregando(false);
-      }
-    }
-
-    carregar();
-    return () => {
-      cancelado = true;
-    };
-  }, [data]);
-
-  const linhas = useMemo(() => montarLinhas(slots, reservas, bloqueios), [slots, reservas, bloqueios]);
-  const totalReservas = linhas.filter((l) => l.estado === "reservado").length;
-
-  async function recarregar() {
-    // dispara o mesmo efeito trocando a referência não é possível diretamente,
-    // então refazemos a busca chamando os mesmos endpoints e atualizando os estados.
+  async function carregarMes(mes: string) {
+    setCarregandoMes(true);
     setErro("");
     try {
-      const [dispJson, listarResp, bloqueiosResp] = await Promise.all([
-        fetch(`/api/disponibilidade?data=${data}`).then((r) => r.json()),
-        chamar("listar", { data }),
-        chamar("listar-bloqueios", { data }),
+      const inicio = primeiroDiaMes(mes);
+      const fim = ultimoDiaMes(mes);
+      const [listarResp, bloqueiosResp] = await Promise.all([
+        chamar("listar", { data: inicio, ate: fim }),
+        chamar("listar-bloqueios", { data: inicio, ate: fim }),
       ]);
+      setReservasMes((listarResp?.reservas ?? []) as Reserva[]);
+      setBloqueiosMes((bloqueiosResp?.bloqueios ?? []) as Bloqueio[]);
+    } catch {
+      setErro("Falha de conexão. Verifique sua internet e tente novamente.");
+    } finally {
+      setCarregandoMes(false);
+    }
+  }
+
+  async function carregarDia(d: string) {
+    setCarregandoDia(true);
+    try {
+      const dispJson = await fetch(`/api/disponibilidade?data=${d}`).then((r) => r.json());
       if (!dispJson || dispJson.error) {
-        setErro("Não foi possível atualizar a agenda deste dia.");
+        setErro("Não foi possível carregar a agenda deste dia.");
+        setSlots([]);
         return;
       }
       setSlots(dispJson.slots ?? []);
-      setReservas(((listarResp?.reservas ?? []) as Reserva[]).filter((r) => r.data === data));
-      setBloqueios(((bloqueiosResp?.bloqueios ?? []) as Bloqueio[]).filter((b) => b.data === data));
     } catch {
       setErro("Falha de conexão. Verifique sua internet e tente novamente.");
+    } finally {
+      setCarregandoDia(false);
     }
+  }
+
+  useEffect(() => {
+    carregarMes(mesAtual);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mesAtual]);
+
+  useEffect(() => {
+    carregarDia(data);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
+  function selecionarMes(mes: string) {
+    setMesAtual(mes);
+    const inicio = primeiroDiaMes(mes);
+    const fim = ultimoDiaMes(mes);
+    setData((d) => (d >= inicio && d <= fim ? d : inicio));
+  }
+
+  function irParaHoje() {
+    setMesAtual(mesDeData(hoje));
+    setData(hoje);
+  }
+
+  const resumoMes = useMemo(() => montarResumoMes(reservasMes, bloqueiosMes), [reservasMes, bloqueiosMes]);
+  const reservasDia = useMemo(() => reservasMes.filter((r) => r.data === data), [reservasMes, data]);
+  const bloqueiosDia = useMemo(() => bloqueiosMes.filter((b) => b.data === data), [bloqueiosMes, data]);
+  const linhas = useMemo(() => montarLinhas(slots, reservasDia, bloqueiosDia), [slots, reservasDia, bloqueiosDia]);
+  const totalReservas = linhas.filter((l) => l.estado === "reservado").length;
+  const carregando = carregandoMes || carregandoDia;
+
+  async function recarregar() {
+    setErro("");
+    await Promise.all([carregarMes(mesAtual), carregarDia(data)]);
   }
 
   async function chamarSeguro(acao: string, body?: Record<string, unknown>) {
@@ -212,8 +264,11 @@ export default function AdminAgenda() {
   }
 
   async function cancelar(reserva: Reserva) {
+    const aviso = reserva.horario_fixo_id
+      ? " O horário fixo continua ativo — isso cancela só esta semana."
+      : "";
     const ok = window.confirm(
-      `Cancelar a reserva de ${reserva.nome} às ${formatHora(reserva.hora_inicio)}?`
+      `Cancelar a reserva de ${reserva.nome} às ${formatHora(reserva.hora_inicio)}?${aviso}`
     );
     if (!ok) return;
 
@@ -243,31 +298,88 @@ export default function AdminAgenda() {
     setProcessando(null);
   }
 
+  // Casas em branco antes do dia 1 pra alinhar com o dia da semana correto.
+  const celulas = useMemo(() => {
+    const totalDias = Number(ultimoDiaMes(mesAtual).slice(8, 10));
+    const offset = weekdayOf(primeiroDiaMes(mesAtual));
+    const out: (string | null)[] = Array.from({ length: offset }, () => null);
+    for (let dia = 1; dia <= totalDias; dia++) {
+      out.push(`${mesAtual}-${String(dia).padStart(2, "0")}`);
+    }
+    return out;
+  }, [mesAtual]);
+
   return (
     <main className="page-enter mx-auto max-w-2xl px-4 py-8">
-      <h1 className="font-display text-3xl tracking-wide text-cream">Agenda</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="font-display text-3xl tracking-wide text-cream">Agenda</h1>
+        <button
+          type="button"
+          onClick={irParaHoje}
+          className="card-tap rounded-lg border border-madeira-3 px-3 py-1.5 text-xs text-cream-dim"
+        >
+          Hoje
+        </button>
+      </div>
 
-      <div className="mt-6 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => setData((d) => addDias(d, -1))}
-          className="card-tap rounded-lg border border-madeira-3 px-3 py-2 text-sm text-cream-dim"
-        >
-          ‹ dia anterior
-        </button>
-        <input
-          type="date"
-          value={data}
-          onChange={(e) => e.target.value && setData(e.target.value)}
-          className="nums rounded-lg border border-madeira-3 bg-brasa px-3 py-2 text-center text-cream"
-        />
-        <button
-          type="button"
-          onClick={() => setData((d) => addDias(d, 1))}
-          className="card-tap rounded-lg border border-madeira-3 px-3 py-2 text-sm text-cream-dim"
-        >
-          dia seguinte ›
-        </button>
+      {/* Calendário do mês — dias com reserva ganham um ponto âmbar; o
+          selecionado preenche a célula, hoje ganha um anel sutil. */}
+      <div className="card mt-5 p-4">
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            onClick={() => selecionarMes(addMeses(mesAtual, -1))}
+            aria-label="Mês anterior"
+            className="card-tap grid h-9 w-9 place-items-center rounded-full border border-madeira-3 text-cream-dim"
+          >
+            ‹
+          </button>
+          <p className="font-display text-sm tracking-wide text-cream">{rotuloMes(mesAtual)}</p>
+          <button
+            type="button"
+            onClick={() => selecionarMes(addMeses(mesAtual, 1))}
+            aria-label="Mês seguinte"
+            className="card-tap grid h-9 w-9 place-items-center rounded-full border border-madeira-3 text-cream-dim"
+          >
+            ›
+          </button>
+        </div>
+
+        <div className="mt-3 grid grid-cols-7 gap-1 text-center text-[0.65rem] text-cream-dim">
+          {["D", "S", "T", "Q", "Q", "S", "S"].map((d, i) => (
+            <span key={i}>{d}</span>
+          ))}
+        </div>
+        <div className="mt-1 grid grid-cols-7 gap-1">
+          {celulas.map((d, i) => {
+            if (!d) return <span key={`vazio-${i}`} />;
+            const resumo = resumoMes.get(d);
+            const selecionado = d === data;
+            const ehHoje = d === hoje;
+            return (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setData(d)}
+                className={`card-tap relative flex aspect-square min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg text-sm transition-colors ${
+                  selecionado
+                    ? "btn-gold font-semibold"
+                    : resumo?.bloqueadoDiaInteiro
+                      ? "bg-croceta/15 text-croceta"
+                      : "text-cream hover:bg-madeira-2"
+                } ${ehHoje && !selecionado ? "ring-1 ring-amber/60" : ""}`}
+              >
+                <span className="nums">{Number(d.slice(8, 10))}</span>
+                {!selecionado && (resumo?.total ?? 0) > 0 && (
+                  <span className="flex items-center gap-0.5">
+                    {resumo?.temFixo && <Repeat size={8} aria-hidden className="text-amber" />}
+                    <span className="h-1 w-1 rounded-full bg-amber" />
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <button
@@ -276,7 +388,7 @@ export default function AdminAgenda() {
         disabled={processando !== null}
         className="mt-4 w-full rounded-lg border border-croceta px-4 py-2.5 text-sm font-semibold text-croceta transition-transform active:scale-[0.98] disabled:opacity-50"
       >
-        {processando === "dia" ? "Bloqueando dia…" : "Bloquear dia inteiro"}
+        {processando === "dia" ? "Bloqueando dia…" : "Bloquear este dia inteiro"}
       </button>
 
       {erro && (
@@ -336,10 +448,15 @@ export default function AdminAgenda() {
                           <p className="text-sm text-cream-dim">
                             {formatPhone(linha.reserva.telefone)}
                           </p>
-                          <div className="mt-1.5 flex items-center gap-2">
+                          <div className="mt-1.5 flex flex-wrap items-center gap-2">
                             <span className={`pill ${statusInfo(linha.reserva.status).pillClass}`}>
                               {statusInfo(linha.reserva.status).label}
                             </span>
+                            {linha.reserva.horario_fixo_id && (
+                              <span className="pill flex items-center gap-1 border border-amber/40 text-amber">
+                                <Repeat size={11} aria-hidden /> Fixo
+                              </span>
+                            )}
                             <span className="nums text-xs text-amber">
                               {formatBRL(linha.reserva.valor_centavos)}
                             </span>

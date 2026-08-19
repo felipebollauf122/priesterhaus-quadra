@@ -3,6 +3,10 @@ import { supabaseAdmin } from "@/lib/supabase/server";
 import { getAdminFromRequest } from "@/lib/admin-auth";
 import { criarReservaManual, cancelarReserva } from "@/lib/reservations";
 import { criarBloqueio, removerBloqueio } from "@/lib/bloqueios";
+import {
+  listarHorariosFixos, criarHorarioFixo, atualizarHorarioFixo,
+  removerHorarioFixo, gerarOcorrenciasHorariosFixos,
+} from "@/lib/horarios-fixos";
 import { getConfiguracaoReserva, atualizarConfiguracaoReserva } from "@/lib/configuracoes";
 import { getQuadraAtiva } from "@/lib/quadras";
 import { getRelatorio } from "@/lib/relatorios";
@@ -20,8 +24,10 @@ export async function POST(req: NextRequest) {
 
   switch (b.acao) {
     case "listar": {
-      const { data } = await db.from("reservas").select("*")
-        .gte("data", b.data ?? "1900-01-01").order("data").order("hora_inicio");
+      let query = db.from("reservas").select("*")
+        .gte("data", b.data ?? "1900-01-01");
+      if (b.ate) query = query.lte("data", b.ate);
+      const { data } = await query.order("data").order("hora_inicio");
       return NextResponse.json({ reservas: data ?? [] });
     }
 
@@ -114,8 +120,10 @@ export async function POST(req: NextRequest) {
     }
 
     case "listar-bloqueios": {
-      const { data } = await db.from("bloqueios").select("*")
-        .gte("data", b.data ?? todayInSP(new Date())).order("data");
+      let query = db.from("bloqueios").select("*")
+        .gte("data", b.data ?? todayInSP(new Date()));
+      if (b.ate) query = query.lte("data", b.ate);
+      const { data } = await query.order("data");
       return NextResponse.json({ bloqueios: data ?? [] });
     }
 
@@ -163,6 +171,39 @@ export async function POST(req: NextRequest) {
     case "push-unsubscribe": {
       await db.from("push_subscriptions").delete().eq("endpoint", b.endpoint).eq("admin_id", admin.id);
       return NextResponse.json({ ok: true });
+    }
+
+    case "horarios-fixos-listar": {
+      const horariosFixos = await listarHorariosFixos(db);
+      return NextResponse.json({ horariosFixos });
+    }
+
+    case "horarios-fixos-criar": {
+      const r = await criarHorarioFixo({
+        diaSemana: b.diaSemana, horaInicio: b.horaInicio, horaFim: b.horaFim,
+        nome: b.nome, telefone: b.telefone, tipoJogo: b.tipoJogo,
+        observacao: b.observacao, criadoPor: admin.id,
+      }, db);
+      if (r.ok) await registrarLog(admin.id, "HORARIO_FIXO_CRIADO", "horario_fixo", r.id, b);
+      return NextResponse.json(r);
+    }
+
+    case "horarios-fixos-atualizar": {
+      const r = await atualizarHorarioFixo(b.id, b.ativo, db);
+      if (r.ok) await registrarLog(admin.id, "HORARIO_FIXO_ATUALIZADO", "horario_fixo", b.id, { ativo: b.ativo });
+      return NextResponse.json(r);
+    }
+
+    case "horarios-fixos-remover": {
+      const r = await removerHorarioFixo(b.id, db);
+      if (r.ok) await registrarLog(admin.id, "HORARIO_FIXO_REMOVIDO", "horario_fixo", b.id);
+      return NextResponse.json(r);
+    }
+
+    case "horarios-fixos-gerar": {
+      const resumo = await gerarOcorrenciasHorariosFixos(db);
+      await registrarLog(admin.id, "HORARIOS_FIXOS_GERADOS", "horario_fixo", undefined, resumo);
+      return NextResponse.json({ ok: true, ...resumo });
     }
 
     case "configuracoes-set": {

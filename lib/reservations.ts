@@ -130,6 +130,7 @@ export async function confirmarReservaPorPagamento(
 export async function criarReservaManual(
   input: CriarGrupoInput,
   db = supabaseAdmin(),
+  opcoes: { notificar?: boolean } = {},
 ): Promise<ReservaGrupoOk | { ok: false; erro: string }> {
   const criada = await criarReservaGrupo(input, db);
   if (!criada.ok) return criada;
@@ -143,11 +144,13 @@ export async function criarReservaManual(
     const total = updated.reduce((s, r) => s + r.valor_centavos, 0);
     const { telefone, nome, data } = updated[0];
     await registrarReservaConfirmada(telefone, nome, total, data, db);
-    await notificarNovaVenda({
-      nome, telefone, data,
-      horas: input.horas,
-      valorCentavos: total,
-    }, db);
+    if (opcoes.notificar !== false) {
+      await notificarNovaVenda({
+        nome, telefone, data,
+        horas: input.horas,
+        valorCentavos: total,
+      }, db);
+    }
   }
   return criada;
 }
