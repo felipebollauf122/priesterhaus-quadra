@@ -45,6 +45,7 @@ export async function inscreverPush(
   enviar: (body: { endpoint: string; keys: { p256dh: string; auth: string }; plataforma: string }) => Promise<void>,
 ): Promise<"ativado" | "negado" | "indisponivel"> {
   if (!pushSuportado()) return "indisponivel";
+  if (!process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY) return "indisponivel"; // VAPID não configurado neste ambiente
   if (isIOS() && !isStandalone()) return "indisponivel"; // Safari só permite push em app instalado
 
   if (Notification.permission === "denied") return "negado";

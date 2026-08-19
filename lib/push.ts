@@ -2,11 +2,22 @@ import "server-only";
 import webpush, { WebPushError } from "web-push";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
-webpush.setVapidDetails(
-  process.env.VAPID_SUBJECT ?? "mailto:contato@priesterhaus.com.br",
-  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
-  process.env.VAPID_PRIVATE_KEY!,
-);
+// Configurado sob demanda (não no carregamento do módulo) — sem as chaves
+// VAPID configuradas no ambiente, push fica desligado em vez de derrubar o
+// build/deploy inteiro (mesmo espírito do modo demo do Pix).
+let vapidPronto = false;
+function garantirVapid(): boolean {
+  if (vapidPronto) return true;
+  const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  const priv = process.env.VAPID_PRIVATE_KEY;
+  if (!pub || !priv) {
+    console.warn("[push] VAPID não configurado — notificações push desativadas.");
+    return false;
+  }
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? "mailto:contato@priesterhaus.com.br", pub, priv);
+  vapidPronto = true;
+  return true;
+}
 
 export type PushPayload = {
   title: string;
@@ -22,7 +33,7 @@ type Subscription = { id: string; endpoint: string; p256dh: string; auth: string
  * que o navegador já descartou (410/404 — desinstalou o app, limpou dados...).
  */
 async function sendToSubscriptions(subs: Subscription[], payload: PushPayload) {
-  if (subs.length === 0) return;
+  if (subs.length === 0 || !garantirVapid()) return;
   const db = supabaseAdmin();
   const mortas: string[] = [];
 
